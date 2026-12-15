@@ -1,10 +1,10 @@
 // One frame, back to front: the board, the range overlays, the units, the floating feedback,
 // then the turn-order bar, the side panel and hints, and any screen between battles. The
 // 1280x720 layout is scaled to fit the window.
-import { SCREEN } from './layout.js';
+import { BOARD, SCREEN } from './layout.js';
 import { COLORS } from './palette.js';
 import { drawBoard } from './render-board.js';
-import { drawHoverTile, drawRangeOverlay } from './range-overlay.js';
+import { drawFoeReach, drawHoverTile, drawRangeOverlay } from './range-overlay.js';
 import { drawUnits } from './render-units.js';
 import { drawHints, drawSidePanel, drawTurnOrderBar } from './render-hud.js';
 import { drawCampaignCompleteScreen, drawDefeatScreen, drawRewardScreen } from './render-screens.js';
@@ -37,8 +37,14 @@ export function createRenderer(canvas) {
     if (!game.battle) return;
     const unit = controller.selected();
     const preview = controller.hoverPreview();
+    ctx.fillStyle = '#060b0e';
+    ctx.fillRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 44);
+    ctx.strokeStyle = '#2c4350';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 44);
     drawBoard(ctx, game.battle, time);
-    drawRangeOverlay(ctx, game, unit, preview);
+    if (unit) drawRangeOverlay(ctx, game, unit, preview);
+    else drawFoeReach(ctx, game.battle, game.hover);
     drawHoverTile(ctx, game.battle, game.battle.phase === 'wardens' ? game.hover : null);
     const acting = game.battle.phase === 'court' ? game.battle.units.find((u) => u.side === 'court' && u.hp > 0 && !u.acted) : null;
     drawUnits(ctx, game.battle, presenter.motion, unit ? unit.id : null, time);

@@ -4,8 +4,8 @@
 import { TILE, tileCentre, tileToScreen } from './layout.js';
 import { tileHeight } from './terrain.js';
 import { COLORS } from './palette.js';
-import { pathTo } from './movement-range.js';
-import { canStrike } from './attack-range.js';
+import { pathTo, reachableTiles, unitAt } from './movement-range.js';
+import { canStrike, threatTiles } from './attack-range.js';
 import { tileKey } from './grid.js';
 import { abilityOf, canUseAbility } from './abilities.js';
 
@@ -111,6 +111,19 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
   }
   const h = game.hover;
   if (h && game.reach && game.reach.has(tileKey(h.x, h.y)) && !unit.moved) drawPathArrow(ctx, battle, pathTo(game.reach, tileKey(h.x, h.y)));
+}
+
+/** A hovered foe's danger zone (where it can walk, and strike from there) when no warden is selected. */
+export function drawFoeReach(ctx, battle, hover) {
+  const foe = hover ? unitAt(battle, hover.x, hover.y) : null;
+  if (!foe || foe.side !== 'court' || battle.phase !== 'wardens') return;
+  const reach = reachableTiles(battle, foe);
+  const walk = [...reach.values()];
+  const threat = threatTiles(battle, foe, reach);
+  const strike = [...threat].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+  tintTiles(ctx, battle, walk, 'rgba(215, 166, 255, 0.16)');
+  outlineRegion(ctx, battle, walk, (x, y) => reach.has(tileKey(x, y)), COLORS.courtTrim, []);
+  outlineRegion(ctx, battle, strike, (x, y) => threat.has(`${x},${y}`), 'rgba(255, 93, 93, 0.85)', [6, 4]);
 }
 
 /** The hovered tile's outline, always drawn so the cursor's tile is clear. */

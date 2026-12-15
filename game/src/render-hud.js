@@ -149,7 +149,7 @@ function drawUnitCard(ctx, unit, x, y, w) {
   ctx.fillRect(x + 10, y + 10, 74, 86);
   drawUnitFigure(ctx, unit, x + 47, y + 82, 1.3);
   text(ctx, unit.name, x + 96, y + 30, 20, '#ffffff', 800);
-  text(ctx, `${def.name} · ${def.role}`, x + 96, y + 50, 14, unit.side === 'wardens' ? '#9fe0ff' : '#ffb3bd', 700);
+  text(ctx, unit.name === def.name ? `Silt Court · ${def.role}` : `${def.name} · ${def.role}`, x + 96, y + 50, 14, unit.side === 'wardens' ? '#9fe0ff' : '#ffb3bd', 700);
   hpBar(ctx, x + 96, y + 58, w - 150, unit);
   text(ctx, `${unit.hp}/${unit.maxHp}`, x + w - 12, y + 69, 14, '#ffffff', 800, 'right');
   const range = unit.minRange === unit.maxRange ? `${unit.maxRange}` : `${unit.minRange}-${unit.maxRange}`;

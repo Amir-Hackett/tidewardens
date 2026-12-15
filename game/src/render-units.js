@@ -311,6 +311,10 @@ export function drawUnits(ctx, battle, motion, selectedId, time) {
     const cy = BOARD.y + at.y * TILE + TILE * 0.72 - h * HEIGHT_STEP - at.hop;
     ctx.save();
     ctx.globalAlpha = at.alpha * (battle.phase === 'wardens' && u.side === 'wardens' && u.acted ? 0.6 : 1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+    ctx.beginPath();
+    ctx.ellipse(cx + 3, cy + 4, 24, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
     if (u.id === selectedId) {
       ctx.strokeStyle = COLORS.gold;
       ctx.lineWidth = 3;

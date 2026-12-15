@@ -1,11 +1,10 @@
-// One frame, back to front: the board, the range overlays, the units, the floating feedback,
-// then the turn-order bar, the side panel and hints, and any screen between battles. The
-// 1280x720 layout is scaled to fit the window.
+// One frame, back to front, on a 1280x720 layout scaled to the window.
 import { BOARD, SCREEN } from './layout.js';
 import { COLORS } from './palette.js';
 import { drawBoard } from './render-board.js';
 import { drawFoeReach, drawHoverTile, drawPreviewTag, drawRangeOverlay } from './range-overlay.js';
-import { drawUnits } from './render-units.js';
+import { drawUnits, unitScreenPoint } from './render-units.js';
+import { drawIntentBadges } from './enemy-intents.js';
 import { drawHints, drawSidePanel, drawTurnOrderBar } from './render-hud.js';
 import { drawCampaignCompleteScreen, drawDefeatScreen, drawRewardScreen } from './render-screens.js';
 
@@ -38,16 +37,17 @@ export function createRenderer(canvas) {
     const unit = controller.selected();
     const preview = controller.hoverPreview();
     ctx.fillStyle = '#060b0e';
-    ctx.fillRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 44);
+    ctx.fillRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 38);
     ctx.strokeStyle = '#2c4350';
     ctx.lineWidth = 2;
-    ctx.strokeRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 44);
+    ctx.strokeRect(BOARD.x - 8, BOARD.y - 36, BOARD.width + 16, BOARD.height + 38);
     drawBoard(ctx, game.battle, time);
     if (unit) drawRangeOverlay(ctx, game, unit, preview);
     else drawFoeReach(ctx, game.battle, game.hover);
     drawHoverTile(ctx, game.battle, game.battle.phase === 'wardens' ? game.hover : null);
     const acting = game.battle.phase === 'court' ? game.battle.units.find((u) => u.side === 'court' && u.hp > 0 && !u.acted) : null;
     drawUnits(ctx, game.battle, presenter.motion, unit ? unit.id : null, time);
+    drawIntentBadges(ctx, game.battle, (foe) => unitScreenPoint(game.battle, presenter.motion.positionOf(foe)));
     presenter.draw(ctx);
     drawPreviewTag(ctx, game.battle, preview);
     drawTurnOrderBar(ctx, game, acting ? acting.id : unit ? unit.id : null);

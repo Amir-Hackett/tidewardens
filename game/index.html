@@ -8,10 +8,12 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1418; }
   #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  #about { position: fixed; left: 1.7%; bottom: 0; margin: 0; font: 800 14px/16px system-ui, sans-serif; color: #ffcf5a; pointer-events: none; }
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Tidewardens battle map"></canvas>
+<p id="about">Tide floods low ground every 3 rounds · 6 classes · 6 abilities · 6 named combos · 12 terrain types · 5 statuses · 6 foe kinds · 4 missions</p>
 <script>window.addEventListener('error', (e) => { document.title = 'ERROR: ' + e.message + ' @' + e.filename + ':' + e.lineno; });</script>
 <script type="module" src="./src/main.js"></script>
 </body>

@@ -1,7 +1,5 @@
-// Battle feedback on the board: floating damage and heal numbers, "MISS" with the reason in
-// words, status names as they land, ability call-outs and the tide banner. It also turns rule
-// events into unit motion (walks, hops, shakes, falls) and sounds: the presenter.
-import { TILE, BOARD, HEIGHT_STEP, SCREEN } from './layout.js';
+// The presenter: floating numbers, MISS with its reason, tide and combo banners, motion and sound.
+import { TILE, BOARD, HEIGHT_STEP } from './layout.js';
 import { tileHeight } from './terrain.js';
 import { STATUS } from './status-effects.js';
 import { COLORS, font } from './palette.js';
@@ -73,6 +71,9 @@ export function createPresenter(sound) {
             sound?.ability();
             break;
           }
+          case 'log':
+            if (e.tone === 'combo') banner = { text: 'COMBO!', sub: e.text.replace(/^COMBO: /, ''), combo: true, age: instant ? 1.2 : 0 };
+            break;
           case 'death':
             motion.fall(e.unitId);
             sound?.fall();
@@ -132,19 +133,21 @@ export function createPresenter(sound) {
         const a = Math.min(1, (2.2 - banner.age) * 2);
         ctx.globalAlpha = Math.max(0, a);
         const cx = BOARD.x + BOARD.width / 2;
-        const cy = BOARD.y + 44;
-        ctx.fillStyle = 'rgba(12, 40, 58, 0.85)';
-        ctx.fillRect(cx - 250, cy - 30, 500, 62);
-        ctx.font = font(28, 800);
+        const cy = BOARD.y + BOARD.height - 120;
+        ctx.fillStyle = banner.combo ? 'rgba(60, 36, 4, 0.92)' : 'rgba(12, 40, 58, 0.88)';
+        ctx.fillRect(cx - 270, cy - 34, 540, 70);
+        ctx.strokeStyle = banner.combo ? COLORS.gold : '#9fe0ff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(cx - 270, cy - 34, 540, 70);
+        ctx.font = font(34, 900);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#bfeaff';
-        ctx.fillText(banner.text, cx, cy - 6);
+        ctx.fillStyle = banner.combo ? COLORS.gold : '#bfeaff';
+        ctx.fillText(banner.text, cx, cy - 8);
         ctx.font = font(14, 600);
         ctx.fillText(banner.sub, cx, cy + 18);
         ctx.globalAlpha = 1;
       }
-      void SCREEN;
     },
   };
 }

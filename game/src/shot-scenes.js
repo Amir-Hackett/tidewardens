@@ -1,16 +1,10 @@
-// Scripted replays for screenshots and play-tests: ?seed=N&script=a;b;c feeds commands to the
-// game controller exactly as clicks and keys do, with beats resolved instantly. Besides the
-// controller's own commands, a script may use these autopilot steps (all made of real commands):
-//   play-to:M   autopilot whole missions (first reward each time) until mission M (0-based)
-//   rounds:N    autopilot N whole rounds of the current battle
-//   act:N       autopilot the next N wardens' turns, then stop mid-turn
-//   aim         select the warden with the best strike and hover its target
-//   aim-ability select a warden whose ability has a target and hover the best one
+// Scripted replays (?seed=N&script=a;b;c) for screenshots and play-tests: controller commands
+// plus autopilot steps built from them (play-to, rounds, act, aim, combo-aim, until-miss, ...).
 import { planWardenTurn, wardenActingOrder, chooseAbilityTarget } from './autoplay.js';
 import { readyWardens } from './turn-order.js';
 import { targetsInRange } from './attack-range.js';
 import { previewAttack } from './damage-preview.js';
-import { canUseAbility } from './abilities.js';
+import { canUseAbility, previewAbility } from './abilities.js';
 
 function settle(controller) {
   controller.update(0);
@@ -70,16 +64,30 @@ function aimAbility(controller) {
   }
 }
 
+/** Aim any ready ability whose preview completes a named combo (else any ability). */
+function anyComboAim(controller) {
+  const battle = controller.game.battle;
+  for (const w of readyWardens(battle).filter((u) => u.cooldown === 0)) {
+    for (let y = 0; y < battle.map.length; y += 1) {
+      for (let x = 0; x < battle.map[0].length; x += 1) {
+        if (!canUseAbility(battle, w, { x, y }).ok || !previewAbility(battle, w, { x, y }).combo?.startsWith('COMBO')) continue;
+        for (const c of ['cancel', 'cancel', `select:${w.id}`, 'ability', `hover:${x},${y}`]) controller.command(c);
+        return;
+      }
+    }
+  }
+  aimAbility(controller);
+}
+
 /** Flare a foe the Arbalest can also reach, then aim a Pinning Bolt at it (the combo). */
 function comboAim(controller) {
   const battle = controller.game.battle;
   const ready = readyWardens(battle);
   const lamp = ready.find((u) => u.ability === 'flare' && u.cooldown === 0);
   const bow = ready.find((u) => u.ability === 'pinning-bolt' && u.cooldown === 0);
-  if (!lamp || !bow) return aimAbility(controller);
   const foes = battle.units.filter((f) => f.hp > 0 && f.side === 'court');
-  const both = foes.find((f) => canUseAbility(battle, lamp, f).ok && canUseAbility(battle, bow, f).ok);
-  if (!both) return aimAbility(controller);
+  const both = lamp && bow && foes.find((f) => canUseAbility(battle, lamp, f).ok && canUseAbility(battle, bow, f).ok);
+  if (!both) return anyComboAim(controller);
   for (const c of [`select:${lamp.id}`, `ability:${both.x},${both.y}`, `select:${bow.id}`, 'ability', `hover:${both.x},${both.y}`]) {
     controller.command(c);
     settle(controller);

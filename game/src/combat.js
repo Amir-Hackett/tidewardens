@@ -1,6 +1,4 @@
-// Resolving a strike: roll the previewed hit chance, deal the previewed damage, record the
-// battle's statistics and return events for the screen (damage numbers, a shake, the miss reason
-// in words, deaths). Hazards that hurt a unit for where it stands are dealt here too.
+// Resolving a strike as previewed (hit roll, damage, miss reason, deaths) and tile hazards.
 import { previewAttack } from './damage-preview.js';
 import { missReason } from './hit-chance.js';
 import { applyStatus } from './status-effects.js';
@@ -41,7 +39,7 @@ export function resolveAttack(battle, attacker, target, options = {}) {
   if (attacker.side === 'wardens' && preview.parts.some((p) => p.label === 'marked')) battle.stats.combos += 1;
   dealDamage(battle, target, preview.damage, options.abilityName ?? 'hit', null, events, attacker.side);
   const extra = options.combo ? ` (${options.combo})` : '';
-  events.push({ type: 'log', text: `${attacker.name} hits ${target.name} for ${preview.damage}${extra}.`, tone: attacker.side });
+  events.push({ type: 'log', text: `${attacker.name} hits ${target.name} for ${preview.damage}${extra}.`, tone: options.combo ? 'combo' : attacker.side });
   if (classOf(attacker).poisons && target.hp > 0) {
     applyStatus(target, 'poisoned');
     events.push({ type: 'status', unitId: target.id, status: 'poisoned' });

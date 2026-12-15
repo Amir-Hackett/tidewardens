@@ -1,8 +1,5 @@
-// Drawing units. Every class has its own silhouette, told by what it carries (a tower shield, a
-// lantern on a pole, a crossbow, a raised torch, a tar barrel, a healer's staff; a small blob, a
-// slinger, an armoured dome, a hooked staff, a crown, a bell). Wardens stand on round gold-rimmed
-// bases in lantern blue; the Silt Court on spiked diamond bases in silt red. Each figure is baked
-// once with a dark outline and drawn large, with a health bar above and status pips beside it.
+// Drawing units: a silhouette per class told by what it carries, outlined, on a round blue base
+// (wardens) or a spiked red diamond (Silt Court), with a health bar and status pips.
 import { TILE, HEIGHT_STEP, BOARD } from './layout.js';
 import { tileHeight } from './terrain.js';
 import { classOf } from './unit-classes.js';
@@ -46,7 +43,6 @@ function flame(ctx, cx, cy, s) {
 }
 
 const SILHOUETTES = {
-  /** Bulwark: a tall tower shield covering the whole front. */
   'tower-shield'(ctx, cx, cy, c) {
     body(ctx, cx - 6, cy, c.body, c.trim, 11, 20);
     ctx.fillStyle = '#c9d6dc';
@@ -68,7 +64,6 @@ const SILHOUETTES = {
     ctx.arc(cx + 9, cy - 16, 3.5, 0, Math.PI * 2);
     ctx.fill();
   },
-  /** Lamplighter: a slim figure under a tall pole with a glowing lantern hung from it. */
   'lantern-pole'(ctx, cx, cy, c) {
     body(ctx, cx - 5, cy, c.body, c.trim, 9, 18);
     ctx.strokeStyle = '#5b3d24';
@@ -88,7 +83,6 @@ const SILHOUETTES = {
     ctx.fillRect(cx + 15, cy - 41, 10, 13);
     ctx.strokeRect(cx + 15, cy - 41, 10, 13);
   },
-  /** Arbalest: a wide crossbow held level across the body. */
   crossbow(ctx, cx, cy, c) {
     body(ctx, cx - 6, cy, c.body, c.trim, 10, 18);
     ctx.strokeStyle = '#5b3d24';
@@ -111,7 +105,6 @@ const SILHOUETTES = {
     ctx.lineTo(cx + 15, cy + 4);
     ctx.stroke();
   },
-  /** Kindler: a pointed hood and a torch raised high with a big flame. */
   'flame-hood'(ctx, cx, cy, c) {
     ctx.fillStyle = c.body;
     ctx.strokeStyle = c.trim;
@@ -135,7 +128,6 @@ const SILHOUETTES = {
     ctx.stroke();
     flame(ctx, cx + 18, cy - 38, 1.15);
   },
-  /** Tarwright: a squat figure beside a big hooped tar barrel. */
   'tar-cauldron'(ctx, cx, cy, c) {
     body(ctx, cx - 9, cy, c.body, c.trim, 10, 16);
     ctx.fillStyle = '#6b4a2c';
@@ -162,7 +154,6 @@ const SILHOUETTES = {
     ctx.ellipse(cx + 12, cy - 26, 10, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
   },
-  /** Mender: a wide robe and a tall staff topped with a green cross. */
   'ring-staff'(ctx, cx, cy, c) {
     ctx.fillStyle = c.body;
     ctx.strokeStyle = c.trim;
@@ -190,7 +181,6 @@ const SILHOUETTES = {
     ctx.fillRect(cx + 12, cy - 50, 6, 16);
     ctx.fillRect(cx + 7, cy - 45, 16, 6);
   },
-  /** Mireling: a small low mud blob with claws and yellow eyes. */
   'mud-claw'(ctx, cx, cy, c) {
     ctx.fillStyle = c.body;
     ctx.strokeStyle = c.trim;
@@ -218,7 +208,6 @@ const SILHOUETTES = {
     ctx.arc(cx + 5, cy - 13, 3, 0, Math.PI * 2);
     ctx.fill();
   },
-  /** Bogshot: a thin slinger whirling a stone overhead. */
   'reed-bow'(ctx, cx, cy, c) {
     body(ctx, cx - 4, cy, c.body, c.trim, 8, 22, 6);
     ctx.strokeStyle = '#e8d5a8';
@@ -237,7 +226,6 @@ const SILHOUETTES = {
     ctx.arc(cx + 25, cy - 42, 4, 0, Math.PI * 2);
     ctx.fill();
   },
-  /** Shellback: a wide, low armoured dome ringed with spikes. */
   'shell-hulk'(ctx, cx, cy, c, scale = 1) {
     ctx.fillStyle = c.body;
     ctx.strokeStyle = c.trim;
@@ -266,7 +254,6 @@ const SILHOUETTES = {
       ctx.fill();
     }
   },
-  /** Murk Hexer: a hunched figure with a hooked staff and a green orb. */
   'hex-totem'(ctx, cx, cy, c) {
     body(ctx, cx - 6, cy, c.body, c.trim, 12, 16, 6);
     ctx.strokeStyle = '#7a5434';
@@ -282,7 +269,6 @@ const SILHOUETTES = {
     ctx.arc(cx + 21, cy - 33, 5, 0, Math.PI * 2);
     ctx.fill();
   },
-  /** Quarry-Lord Vashk: a big armoured dome wearing a gold crown. */
   'crowned-hulk'(ctx, cx, cy, c) {
     SILHOUETTES['shell-hulk'](ctx, cx, cy, c, 1.1);
     ctx.fillStyle = COLORS.gold;
@@ -300,7 +286,6 @@ const SILHOUETTES = {
     ctx.fill();
     ctx.stroke();
   },
-  /** The Drowned Abbot: a great bell-shaped robe with its clapper and a pale face. */
   'bell-abbot'(ctx, cx, cy, c) {
     ctx.fillStyle = c.body;
     ctx.strokeStyle = c.trim;

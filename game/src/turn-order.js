@@ -1,12 +1,11 @@
-// Rounds and phases: the wardens' phase (any unit, any order, each moves and acts once), then the
-// Silt Court's phase (each foe in initiative order). The start of each phase ticks statuses,
-// cooldowns, fire and tar; the start of a round turns the tide. turnOrderFor() lists every unit
-// in the order it acts this round, for the portrait bar.
+// Rounds and phases: wardens in any order, then the Silt Court by initiative. Phase starts tick
+// statuses, fire and tar, turn the tide and plan the foes' intents.
 import { advanceTide, isFlooded } from './terrain.js';
 import { keyToTile } from './grid.js';
 import { tickStatusesForSide } from './status-effects.js';
 import { checkObjective, beaconTile } from './missions.js';
 import { classOf, SIDE_COURT, SIDE_WARDENS } from './unit-classes.js';
+import { planIntents } from './enemy-intents.js';
 
 /** The Silt Court acts fastest first; the Abbot tolls last. */
 export function courtInitiative(unit) {
@@ -55,6 +54,7 @@ export function beginPhase(battle, side, first = false) {
   }
   for (const e of events) if (e.type === 'log') battle.log.push({ text: e.text, tone: e.tone ?? 'plain', round: battle.round });
   battle.outcome = checkObjective(battle);
+  if (side === SIDE_WARDENS && !battle.outcome) planIntents(battle);
   return events;
 }
 

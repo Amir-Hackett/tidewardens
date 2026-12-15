@@ -1,6 +1,4 @@
-// The campaign: four missions in a row, the wardens' roster and upgrades carried between them,
-// and after each won mission a choice of two rewards (a new class joins, or an upgrade).
-// A lost mission can be retried; winning the fourth ends the campaign.
+// The campaign: missions in a row, roster and upgrades carried over, a reward choice, retries.
 import { MISSIONS } from './missions.js';
 import { WARDEN_CLASSES } from './unit-classes.js';
 import { missionSeed } from './seeded-random.js';

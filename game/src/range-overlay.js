@@ -1,7 +1,5 @@
-// The range overlays, drawn so the board stays readable under them: the move range as a light
-// tint with one outline around the whole region, the attack reach as one thin red outline with
-// no fill, ability reach as a gold outline, target brackets only on tiles that hold a target,
-// the path arrow, and the hit tag set beside its target with a pointer.
+// Range overlays that keep the board readable: a tinted move region, one thin red attack outline,
+// brackets only on targets, the path arrow, and the hit tag beside its target.
 import { TILE, tileCentre, tileToScreen } from './layout.js';
 import { tileHeight } from './terrain.js';
 import { COLORS } from './palette.js';

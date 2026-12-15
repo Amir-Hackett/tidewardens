@@ -1,9 +1,7 @@
-// Drawing the battlefield: every tile's top face and, for raised ground, its front face, with a
-// hand-drawn mark per terrain (reed stalks, pines, crag rocks, ruin stones, wall bricks, waves,
-// mud, thorns, the beacon), then the flood, tar and fire laid over the ground.
+// The battlefield: tiles as raised blocks with a mark per terrain, then flood, tar and fire.
 import { GRID_COLS, GRID_ROWS, tileKey } from './grid.js';
 import { HEIGHT_STEP, TILE, tileToScreen } from './layout.js';
-import { TERRAIN, isFlooded } from './terrain.js';
+import { TERRAIN, isFlooded, tideForecast } from './terrain.js';
 import { COLORS, TERRAIN_COLORS } from './palette.js';
 
 function shade(hex, amount) {
@@ -191,6 +189,8 @@ function drawFlame(ctx, cx, cy, s, t) {
 
 /** Paint every tile, back row first, then the flood, tar and fire over them. */
 export function drawBoard(ctx, battle, time) {
+  const f = tideForecast(battle);
+  const floodsNext = battle.tideLevel === 0 && f.roundsLeft === 1;
   for (let gy = 0; gy < GRID_ROWS; gy += 1) {
     for (let gx = 0; gx < GRID_COLS; gx += 1) {
       const t = TERRAIN[battle.map[gy][gx]];
@@ -228,6 +228,17 @@ export function drawBoard(ctx, battle, time) {
           ctx.quadraticCurveTo(p.x + 39, wy + 6, p.x + 50, wy);
           ctx.stroke();
         }
+      }
+      if (floodsNext && t.height === 0 && !t.water && !t.wet) {
+        ctx.fillStyle = 'rgba(38, 128, 214, 0.34)';
+        ctx.fillRect(p.x, p.y + TILE - 16, TILE, 16);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x + 8, p.y + TILE - 8);
+        ctx.quadraticCurveTo(p.x + 18, p.y + TILE - 14, p.x + 28, p.y + TILE - 8);
+        ctx.quadraticCurveTo(p.x + 38, p.y + TILE - 2, p.x + 48, p.y + TILE - 8);
+        ctx.stroke();
       }
       const key = tileKey(gx, gy);
       if (battle.tar.has(key)) {

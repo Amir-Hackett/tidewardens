@@ -1,8 +1,5 @@
-// How the Silt Court fights. Every foe weighs each tile it can reach: the best strike it would
-// have from there (expected damage, a kill), how safe the tile is (cover, height, distance) and
-// its own temperament. Mirelings rush the weakest, Bogshots keep their distance in cover,
-// Shellbacks grind forward, Hexers poison the healthiest, and the Drowned Abbot tolls its bell,
-// dragging the tide up and calling more mud to its side.
+// How the Silt Court fights: each foe scores every tile it can reach by its best strike, safety
+// and temperament; the Drowned Abbot tolls its bell and calls Mirelings.
 import { manhattan, neighbours, tileKey, tilesWithin } from './grid.js';
 import { coverAt, isPassable, moveCost, tileHeight, terrainAt } from './terrain.js';
 import { canStrike } from './attack-range.js';
@@ -40,10 +37,10 @@ export function distanceField(battle, goals) {
 }
 
 /** The best strike `unit` would have from `from`: {target, preview, value} or null. */
-function bestStrikeFrom(battle, unit, from, temperament) {
+function bestStrikeFrom(battle, unit, from, temperament, focus = null) {
   let best = null;
   for (const target of battle.units) {
-    if (target.hp <= 0 || target.side === unit.side) continue;
+    if (target.hp <= 0 || target.side === unit.side || (focus && target !== focus)) continue;
     if (!canStrike(battle, unit, from, target).ok) continue;
     const preview = previewAttack(battle, unit, target, from);
     let value = (preview.damage * preview.chance) / 100;
@@ -55,8 +52,8 @@ function bestStrikeFrom(battle, unit, from, temperament) {
   return best;
 }
 
-/** Choose where `unit` moves and whom it strikes this turn. */
-export function planEnemyTurn(battle, unit) {
+/** Choose where `unit` moves and whom it strikes this turn (only `focus`, when given). */
+export function planEnemyTurn(battle, unit, focus = null) {
   const temperament = classOf(unit).ai;
   const reach = reachableTiles(battle, unit);
   const wardens = battle.units.filter((u) => u.side !== unit.side && u.hp > 0);
@@ -65,7 +62,7 @@ export function planEnemyTurn(battle, unit) {
   const field = distanceField(battle, goals);
   let plan = null;
   for (const tile of reach.values()) {
-    const strike = bestStrikeFrom(battle, unit, tile, temperament);
+    const strike = bestStrikeFrom(battle, unit, tile, temperament, focus);
     let score = strike ? strike.value * 3 : 0;
     const travel = field.get(tileKey(tile.x, tile.y)) ?? 99;
     score -= travel * (strike ? 0.1 : 1);
@@ -112,22 +109,44 @@ function summonMireling(battle, abbot, events) {
   events.push({ type: 'log', text: 'A Mireling claws up out of the flood.', tone: 'court' });
 }
 
-/** Run one foe's turn: boss specials, then move and strike. Returns the events. */
+/** Would the Abbot toll its bell now: two wardens near it, or one while the tide is low? */
+export function bellWouldToll(battle, abbot) {
+  const near = battle.units.filter((u) => u.side === SIDE_WARDENS && u.hp > 0 && manhattan(u, abbot) <= 2).length;
+  return near >= 2 || (near >= 1 && !tideIsHigh(battle));
+}
+
+/**
+ * Run one foe's turn: boss specials, then move and strike, following the intent it showed at
+ * the start of the wardens' phase unless its target fell or got out of reach. Returns the events.
+ */
 export function performEnemyTurn(battle, unit) {
   const events = [];
   unit.acted = true;
   unit.moved = true;
   if (unit.hp <= 0) return events;
   const def = classOf(unit);
+  const intent = battle.intents?.get(unit.id);
   if (def.boss) {
     if (battle.round % 3 === 0) summonMireling(battle, unit, events);
-    const near = battle.units.filter((u) => u.side === SIDE_WARDENS && u.hp > 0 && manhattan(u, unit) <= 2).length;
-    if (near >= 2 || (near >= 1 && !tideIsHigh(battle))) {
+    if (intent ? intent.kind === 'bell' : bellWouldToll(battle, unit)) {
       tollBell(battle, unit, events);
       return events;
     }
   }
-  const plan = planEnemyTurn(battle, unit);
+  let focus = intent?.kind === 'attack' ? battle.units.find((u) => u.id === intent.targetId) : null;
+  let plan = null;
+  if (focus && focus.hp <= 0) {
+    events.push({ type: 'log', text: `${unit.name}'s target ${focus.name} has fallen: it changes plan.`, tone: 'court' });
+    focus = null;
+  } else if (focus) {
+    plan = planEnemyTurn(battle, unit, focus);
+    if (!plan.strike) {
+      events.push({ type: 'log', text: `${focus.name} slipped out of ${unit.name}'s reach: it changes plan.`, tone: 'court' });
+      focus = null;
+      plan = null;
+    }
+  }
+  plan ??= planEnemyTurn(battle, unit);
   if (plan.path.length > 1) {
     events.push({ type: 'move', unitId: unit.id, path: plan.path });
     unit.x = plan.to.x;
@@ -135,7 +154,7 @@ export function performEnemyTurn(battle, unit) {
     enterTileEffects(battle, unit, events);
   }
   if (unit.hp > 0) {
-    const strike = bestStrikeFrom(battle, unit, unit, def.ai);
+    const strike = (focus && bestStrikeFrom(battle, unit, unit, def.ai, focus)) || bestStrikeFrom(battle, unit, unit, def.ai);
     if (strike) events.push(...resolveAttack(battle, unit, strike.target).events);
   }
   return events;

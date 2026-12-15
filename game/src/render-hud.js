@@ -1,11 +1,10 @@
-// The heads-up display: the turn-order bar of unit portraits along the top (the active unit
-// marked), the round and tide gauge, and the side panel: the mission and its place in the
-// campaign, the objective and the count of foes left, the selected unit's card, the attack or
-// ability preview with every hit modifier listed, and the battle log. Key hints run underneath.
-import { BOARD, SIDE_PANEL, TILE } from './layout.js';
+// The HUD: turn-order bar, round and tide gauge, mission box, unit card, attack preview with every
+// modifier, the foes' intents or the battle log, and the key hints.
+import { BOARD, SIDE_PANEL } from './layout.js';
 import { COLORS, font } from './palette.js';
 import { drawUnitFigure } from './render-units.js';
-import { turnOrderFor } from './turn-order.js';
+import { turnOrderFor, courtActingOrder } from './turn-order.js';
+import { intentOf } from './enemy-intents.js';
 import { tideForecast, terrainAt, isFlooded } from './terrain.js';
 import { objectiveProgress, MISSIONS } from './missions.js';
 import { classOf } from './unit-classes.js';
@@ -28,22 +27,25 @@ function panelBox(ctx, x, y, w, h, edge = COLORS.panelEdge) {
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
 
-/** The tide gauge: a little wave and the forecast in words. */
+/** The tide gauge: a wave filled to the tide's level and the forecast in words. */
 function drawTideGauge(ctx, battle, x, y) {
   const high = battle.tideLevel > 0;
   const f = tideForecast(battle);
-  ctx.fillStyle = high ? '#2e7fa3' : '#264a5a';
-  ctx.fillRect(x, y, 26, 18);
-  ctx.strokeStyle = '#bfeaff';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  const wy = y + (high ? 6 : 12);
-  ctx.moveTo(x + 2, wy);
-  ctx.quadraticCurveTo(x + 8, wy - 4, x + 13, wy);
-  ctx.quadraticCurveTo(x + 18, wy + 4, x + 24, wy);
-  ctx.stroke();
-  const when = Number.isFinite(f.roundsLeft) ? `${f.next === 'high' ? 'rises' : 'ebbs'} in ${f.roundsLeft}` : 'held high by the bell';
-  text(ctx, `TIDE ${high ? 'HIGH' : 'LOW'} · ${when}`, x + 34, y + 15, 15, high ? '#9fe0ff' : '#cfe3e6', 700);
+  const soon = !high && f.roundsLeft === 1;
+  const n = f.roundsLeft;
+  const words = !Number.isFinite(n) ? 'HIGH TIDE · held by the bell' : high ? `HIGH TIDE · ebbs in ${n} round${n > 1 ? 's' : ''}`
+    : soon ? 'HIGH TIDE NEXT ROUND: low ground floods' : `Tide low · floods in ${n} rounds`;
+  ctx.fillStyle = high ? '#1f6fd1' : soon ? '#0f4f8f' : '#1d3440';
+  ctx.fillRect(x, y, 296, 21);
+  ctx.strokeStyle = high || soon ? '#9fe0ff' : '#3d6070';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 0.5, y + 0.5, 295, 20);
+  const level = high ? 3 : soon ? 2 : 1;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.fillStyle = i < level ? '#7fd3ff' : '#2f4a58';
+    ctx.fillRect(x + 5 + i * 7, y + 14 - i * 4, 5, 4 + i * 4);
+  }
+  text(ctx, words, x + 27, y + 15, 12, '#ffffff', 800);
 }
 
 /** The top bar: round, phase and tide on the left, the portrait turn order on the right. */
@@ -56,8 +58,8 @@ export function drawTurnOrderBar(ctx, game, activeId) {
   text(ctx, 'TIDEWARDENS', 20, 21, 17, COLORS.gold, 800);
   text(ctx, 'Every 3 rounds the tide floods the low ground.', 20, 38, 12, '#9fe0ff', 700);
   const yours = battle.phase === 'wardens';
-  text(ctx, `Round ${battle.round} · ${yours ? 'YOUR TURN' : 'SILT COURT'}`, 20, 63, 21, yours ? '#ffffff' : '#ff9aa8', 800);
-  drawTideGauge(ctx, battle, 20, 72);
+  text(ctx, `Round ${battle.round} · ${yours ? 'YOUR TURN' : 'SILT COURT'}`, 20, 62, 20, yours ? '#ffffff' : '#ff9aa8', 800);
+  drawTideGauge(ctx, battle, 18, 70);
 
   const order = turnOrderFor(battle);
   const card = 54;
@@ -214,7 +216,7 @@ function drawPreview(ctx, game, preview, x, y, w) {
   text(ctx, preview.ability ? `${preview.ability.toUpperCase()} PREVIEW` : 'ATTACK PREVIEW', x + 14, y + 26, 15, '#ffb3bd', 800);
   if (!target || preview.damage === undefined || preview.hit === undefined) {
     text(ctx, preview.words ?? '', x + 14, y + 54, 15, COLORS.gold, 700);
-    return;
+    return drawComboLine(ctx, preview, x, y, w);
   }
   text(ctx, `→ ${target.name}`, x + w - 14, y + 26, 15, '#ffffff', 700, 'right');
   text(ctx, `${preview.chance}%`, x + 14, y + 66, 34, '#ffffff', 800);
@@ -225,20 +227,40 @@ function drawPreview(ctx, game, preview, x, y, w) {
   let ly = y + 104;
   text(ctx, `base ${preview.hit.base}%`, x + 14, ly, 13, COLORS.muted, 700);
   ly += 18;
-  for (const m of preview.hit.modifiers.slice(0, 4)) {
+  for (const m of preview.hit.modifiers.slice(0, preview.combo ? 3 : 4)) {
     const sign = m.value > 0 ? `+${m.value}%` : m.value < 0 ? `${m.value}%` : '±0';
     text(ctx, sign, x + 14, ly, 14, m.value > 0 ? '#8dffa8' : m.value < 0 ? '#ff8a8a' : COLORS.muted, 800);
     text(ctx, m.label, x + 70, ly, 14, '#e8efe9', 600);
     ly += 18;
   }
+  drawComboLine(ctx, preview, x, y, w);
+}
+
+/** The forecast's COMBO line: a gold bar naming the combo the previewed action completes. */
+function drawComboLine(ctx, preview, x, y, w) {
   if (preview.combo) {
-    ctx.fillStyle = 'rgba(255, 207, 90, 0.16)';
-    ctx.fillRect(x + 8, y + 170, w - 16, 22);
-    text(ctx, preview.combo, x + 14, y + 186, 13, COLORS.gold, 800);
+    const combo = preview.combo.startsWith('COMBO');
+    ctx.fillStyle = combo ? COLORS.gold : 'rgba(255, 207, 90, 0.16)';
+    ctx.fillRect(x + 6, y + 164, w - 12, 28);
+    const words = combo ? `${preview.combo.replace(/^COMBO: /, 'COMBO ▸ ')}` : preview.combo;
+    ctx.font = font(15, 900);
+    const size = ctx.measureText(words).width > w - 24 ? 12 : 15;
+    text(ctx, words, x + 14, y + 184, size, combo ? '#1b1405' : COLORS.gold, 900);
   }
 }
 
+/** In the wardens' phase: what every foe will do next, in acting order. */
+function drawIntents(ctx, battle, x, y, w, h) {
+  panelBox(ctx, x, y, w, h, '#8a3a3a');
+  text(ctx, 'NEXT, THE SILT COURT WILL…', x + 14, y + 20, 12, '#ffb3bd', 800);
+  courtActingOrder(battle).slice(0, 5).forEach((foe, i) => {
+    const intent = intentOf(battle, foe);
+    if (intent) text(ctx, `${foe.name}: ${intent.words}`, x + 14, y + 42 + i * 19, 13, intent.kind === 'attack' ? '#ff9aa8' : '#cfd8da', 700);
+  });
+}
+
 function drawLog(ctx, game, x, y, w, h) {
+  if (game.battle.phase === 'wardens' && game.battle.intents && !game.battle.outcome) return drawIntents(ctx, game.battle, x, y, w, h);
   panelBox(ctx, x, y, w, h);
   text(ctx, 'BATTLE LOG', x + 14, y + 20, 12, COLORS.muted, 800);
   const lines = game.battle.log.slice(-5);
@@ -264,7 +286,7 @@ export function drawSidePanel(ctx, game, unit, preview) {
 
 /** Key hints and the overlay legend under the board, and the notice pill above them. */
 export function drawHints(ctx, game) {
-  const y = BOARD.y + BOARD.height + 12;
+  const y = BOARD.y + BOARD.height + 2;
   ctx.lineWidth = 2;
   ctx.fillStyle = 'rgba(190, 240, 255, 0.6)';
   ctx.fillRect(BOARD.x, y + 2, 14, 14);
@@ -291,5 +313,4 @@ export function drawHints(ctx, game) {
     text(ctx, n.text, cx, py + 23, 16, tones[n.tone] ?? '#ffffff', 800, 'center');
     ctx.globalAlpha = 1;
   }
-  void TILE;
 }

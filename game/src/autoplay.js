@@ -1,6 +1,4 @@
-// A warden autopilot: plays the player's side by the same rules and commands a person uses. It
-// drives the screenshot scenes (so every capture is a real position reached by real play) and
-// the replay play-tests. It looks for the class combos first, then moves and strikes like a foe.
+// A warden autopilot using the player's own commands, for the screenshot scenes and play-tests.
 import { manhattan } from './grid.js';
 import { reachableTiles, unitAt } from './movement-range.js';
 import { canUseAbility, connectedTar, tarCross } from './abilities.js';

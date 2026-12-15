@@ -64,7 +64,7 @@ function statGrid(ctx, stats, rounds, x, y) {
 }
 
 function dim(ctx) {
-  ctx.fillStyle = 'rgba(6, 10, 13, 0.82)';
+  ctx.fillStyle = 'rgba(6, 10, 13, 0.92)';
   ctx.fillRect(0, 0, SCREEN.width, SCREEN.height);
 }
 
@@ -119,8 +119,8 @@ export function drawDefeatScreen(ctx, campaign, battle) {
 export function drawCampaignCompleteScreen(ctx, campaign) {
   dim(ctx);
   const totals = campaignTotals(campaign);
-  text(ctx, 'THE MARSH IS SAFE', 640, 92, 44, COLORS.gold, 800);
-  text(ctx, 'The Drowned Abbot is silenced and the tide is yours again.', 640, 128, 18, '#ffffff', 700);
+  text(ctx, 'VICTORY', 640, 104, 96, COLORS.gold, 900);
+  text(ctx, 'The marsh is safe: the Drowned Abbot is silenced. Campaign complete.', 640, 142, 18, '#ffffff', 700);
   statGrid(ctx, totals, totals.rounds, 340, 160);
   drawCampaignTrack(ctx, { ...campaign, missionIndex: MISSIONS.length }, 250, 350, 780);
   const roster = campaign.roster.map((c) => createUnit('wardens', c, 0, 0));

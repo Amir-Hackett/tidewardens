@@ -1,7 +1,5 @@
-// The six warden abilities, one per class, and how they combine: Flare marks a foe that Pinning
-// Bolt then punishes; Tar Pot lays tar that Ignite turns into a fire field; Shove throws a foe
-// into walls, deep water, brambles or fire; Tidecall washes every one of those off an ally.
-// Each ability says what it can target, previews its effect and applies it, returning events.
+// The warden abilities and their combos: Flare + Pinning Bolt, Tar Pot + Ignite, and Shove into a
+// wall, deep water, brambles or fire. Each targets, previews and applies, returning events.
 import { inBounds, manhattan, neighbours, tileKey } from './grid.js';
 import { isFlooded, isPassable, terrainAt } from './terrain.js';
 import { canStrike } from './attack-range.js';
@@ -112,7 +110,7 @@ export function previewAbility(battle, unit, to) {
         ? 'fizzles: the ground is flooded'
         : tar.length > 0 ? `COMBO: Tar + Ignite: ${tar.length} tar tiles become a fire field` : 'sets the target Burning';
       const struck = unitsHitByIgnite(battle, to);
-      return { ability: ability.name, words, targets: struck.map((u) => u.id), damage: 3, chance: 100, tiles: tar.length > 0 ? tar : [to] };
+      return { ability: ability.name, words, combo: words.startsWith('COMBO') ? words : null, targets: struck.map((u) => u.id), damage: 3, chance: 100, tiles: tar.length > 0 ? tar : [to] };
     }
     case 'tar-pot':
       return { ability: ability.name, words: 'tars a cross of 5 tiles for 3 rounds', tiles: tarCross(battle, to), chance: 100 };
@@ -149,13 +147,13 @@ export function simulatePush(battle, pusher, target) {
     if (!inBounds(nx, ny) || terrainAt(battle, nx, ny).blocksSight || (unitAt(battle, nx, ny) && unitAt(battle, nx, ny) !== target)) {
       extraDamage += 3;
       stun = true;
-      words = 'COMBO: slammed into an obstacle: +3 damage and stunned';
+      words = 'COMBO: Wall Slam: +3 damage and stunned';
       break;
     }
     if (terrainAt(battle, nx, ny).water) {
       extraDamage += 5;
       drown = true;
-      words = 'COMBO: dragged under by deep water: +5 damage';
+      words = 'COMBO: Undertow: deep water drags it under, +5 damage';
       break;
     }
     x = nx;
@@ -164,8 +162,8 @@ export function simulatePush(battle, pusher, target) {
   }
   const landing = { x, y };
   if (!stun && !drown) {
-    if (terrainAt(battle, x, y).hazard) words = 'COMBO: shoved into brambles';
-    if (battle.fire.has(tileKey(x, y))) words = 'COMBO: shoved into the fire';
+    if (terrainAt(battle, x, y).hazard) words = 'COMBO: Thornbed: shoved into brambles, 3 damage';
+    if (battle.fire.has(tileKey(x, y))) words = 'COMBO: Into the Fire: shoved into flames, Burning';
   }
   return { path, landing, extraDamage, words, stun };
 }
@@ -194,7 +192,7 @@ export function useAbility(battle, unit, to) {
         }
         enterTileEffects(battle, target, events);
       }
-      events.push({ type: 'log', text: `${unit.name} shoves ${target.name}: ${push.words.replace('COMBO: ', '')}.`, tone: push.stun || push.extraDamage ? 'combo' : 'wardens' });
+      events.push({ type: 'log', text: `${unit.name} shoves ${target.name}: ${push.words.replace('COMBO: ', '')}.`, tone: push.words.startsWith('COMBO') ? 'combo' : 'wardens' });
       break;
     }
     case 'flare':

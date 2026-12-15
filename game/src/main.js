@@ -1,6 +1,4 @@
-// Boot: build the controller, the presenter (motion, numbers, sound) and the renderer, wire the
-// input, and run the frame loop. ?seed=N fixes the campaign's seed; ?script=... replays commands
-// instantly (see shot-scenes.js) and then holds that frame still for a screenshot.
+// Boot: controller, presenter, renderer, input and the frame loop (?seed=N, ?script=...).
 import { createGameController } from './game-controller.js';
 import { createPresenter } from './damage-numbers.js';
 import { createRenderer } from './renderer.js';

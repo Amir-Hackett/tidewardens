@@ -1,7 +1,5 @@
-// The game's command layer. Mouse clicks, keys, the autopilot and scripted replays all arrive
-// here as the same command strings ("click:x,y", "select:id", "ability", "end", ...), so a replay
-// reaches exactly the state play would. It owns the campaign, the battle, the selection and the
-// queue of timed beats that lets each foe's turn resolve one at a time on screen.
+// The command layer: clicks, keys, autopilot and replays all arrive as the same command strings.
+// It owns the campaign, battle, selection and the queue of timed beats (one foe at a time).
 import { createCampaign, battleSeedFor, chooseReward, finishMission, retryMission, rewardChoices } from './campaign.js';
 import { attackWith, createBattle, moveUnit, recordEvents, undoMove, unitById, waitUnit } from './battle-state.js';
 import { beginPhase, courtActingOrder, endCourtPhase, readyWardens } from './turn-order.js';

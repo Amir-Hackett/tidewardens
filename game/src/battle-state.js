@@ -1,6 +1,4 @@
-// One battle's whole state and the player's commands on it: set a mission up from the campaign
-// roster (a seed nudges the Silt Court's deployment and picks), move a unit (with undo until it
-// acts), strike, wait. Pure rules: no drawing, no timing, so it also runs under Node.
+// One battle's state and the player's moves on it (move, undo, strike, wait). Pure rules.
 import { createSeededRandom } from './seeded-random.js';
 import { createUnit, resetUnitIds, SIDE_COURT, SIDE_WARDENS } from './unit-classes.js';
 import { isPassable, terrainAt } from './terrain.js';

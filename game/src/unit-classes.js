@@ -41,26 +41,32 @@ export const WARDEN_CLASSES = {
 export const COURT_CLASSES = {
   mireling: {
     name: 'Mireling', role: 'Swarmer', shape: 'mud-claw', ai: 'rush',
+    about: 'Rushes the most wounded warden; on hold maps it races for the beacon.',
     hp: 8, move: 4, minRange: 1, maxRange: 1, attack: 3, armor: 0,
   },
   bogshot: {
     name: 'Bogshot', role: 'Reed archer', shape: 'reed-bow', ai: 'skirmish',
+    about: 'Keeps its distance, shooting from cover and high ground.',
     hp: 7, move: 3, minRange: 2, maxRange: 4, attack: 3, armor: 0,
   },
   shellback: {
     name: 'Shellback', role: 'Brute', shape: 'shell-hulk', ai: 'advance',
+    about: 'Slow and armoured; grinds toward the nearest warden. Shove it into a wall.',
     hp: 14, move: 2, minRange: 1, maxRange: 1, attack: 5, armor: 1,
   },
   hexwife: {
     name: 'Murk Hexer', role: 'Poisoner', shape: 'hex-totem', ai: 'hex',
+    about: 'Poisons the healthiest warden from the back line (2 a turn).',
     hp: 8, move: 3, minRange: 2, maxRange: 3, attack: 2, armor: 0, poisons: true,
   },
   warlord: {
     name: 'Quarry-Lord Vashk', role: 'Elite', shape: 'crowned-hulk', ai: 'advance',
+    about: 'The mission target. Fell him and the quarry is won.',
     hp: 22, move: 3, minRange: 1, maxRange: 1, attack: 6, armor: 1, elite: true,
   },
   abbot: {
     name: 'The Drowned Abbot', role: 'Boss', shape: 'bell-abbot', ai: 'boss',
+    about: 'Tolls the Deep Bell: 4 damage to wardens within 2 and the tide held high. Calls a Mireling every 3rd round.',
     hp: 32, move: 2, minRange: 1, maxRange: 3, attack: 6, armor: 1, boss: true,
   },
 };

@@ -177,6 +177,23 @@ function drawPreview(ctx, game, preview, x, y, w) {
       text(ctx, 'Hover a foe to preview the attack', x + 14, y + 30, 15, COLORS.muted, 700);
       return;
     }
+    const foe = battle.units.find((u) => u.hp > 0 && u.side === 'court' && u.x === h.x && u.y === h.y);
+    if (foe) {
+      text(ctx, `HOW ${foe.name.toUpperCase()} FIGHTS`, x + 14, y + 28, 15, '#ffb3bd', 800);
+      let line = '';
+      let ly = y + 54;
+      for (const word of classOf(foe).about.split(' ')) {
+        ctx.font = font(15, 600);
+        if (ctx.measureText(`${line} ${word}`).width > w - 28 && line) {
+          text(ctx, line, x + 14, ly, 15, '#e8efe9', 600);
+          line = word;
+          ly += 21;
+        } else line = line ? `${line} ${word}` : word;
+      }
+      text(ctx, line, x + 14, ly, 15, '#e8efe9', 600);
+      text(ctx, 'Violet: where it can walk. Red dashes: where it can strike.', x + 14, y + 182, 12, COLORS.muted, 700);
+      return;
+    }
     const t = terrainAt(battle, h.x, h.y);
     text(ctx, `TILE: ${t.name.toUpperCase()}`, x + 14, y + 28, 15, '#ffffff', 800);
     const lines = [`Height ${t.height}${t.height ? ': +15% to hit downhill, +1 reach' : ''}`];

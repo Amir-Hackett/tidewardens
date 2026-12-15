@@ -85,6 +85,8 @@ export function createGameController(seed, presenter) {
   function checkEnd() {
     const b = game.battle;
     if (!b.outcome) return false;
+    // Let the last blow land on screen before the result screen comes up.
+    game.queue.push({ wait: 1.1, run: () => [] });
     game.queue.push({
       wait: 0.9,
       run: () => {

@@ -288,13 +288,13 @@ function drawStatusChips(ctx, unit, cx, y) {
   for (const s of unit.statuses) {
     const def = STATUS[s.id];
     ctx.fillStyle = def.color;
-    ctx.fillRect(x, y, 26, 12);
+    ctx.fillRect(x, y, 30, 14);
     ctx.fillStyle = '#10161a';
-    ctx.font = font(9, 800);
+    ctx.font = font(10, 800);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(def.short, x + 13, y + 6.5);
-    x += 28;
+    ctx.fillText(def.short, x + 15, y + 7.5);
+    x += 32;
   }
 }
 

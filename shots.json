@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?seed=7&script=play-to:2;rounds:1;act:1;aim", "quality": 76 },
-  { "name": "2-aim.jpg", "query": "?seed=7&script=play-to:1;rounds:1;combo-aim", "quality": 76 },
-  { "name": "3-fight.jpg", "query": "?seed=7&script=play-to:3;rounds:2;until-miss:12;aim", "quality": 76 },
-  { "name": "4-campaign.jpg", "query": "?seed=7&script=play-to:2;until-reward", "quality": 76 }
+  { "name": "1-cover.jpg", "query": "?seed=7&script=play-to:2;rounds:1;act:1;aim", "quality": 70 },
+  { "name": "2-aim.jpg", "query": "?seed=7&script=play-to:1;rounds:1;combo-aim", "quality": 70 },
+  { "name": "3-fight.jpg", "query": "?seed=7&script=play-to:3;rounds:2;until-miss:12;hover-foe:abbot", "quality": 70 },
+  { "name": "4-campaign.jpg", "query": "?seed=7&script=play-to:2;until-reward", "quality": 70 }
 ]

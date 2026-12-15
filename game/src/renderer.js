@@ -4,7 +4,7 @@
 import { BOARD, SCREEN } from './layout.js';
 import { COLORS } from './palette.js';
 import { drawBoard } from './render-board.js';
-import { drawFoeReach, drawHoverTile, drawRangeOverlay } from './range-overlay.js';
+import { drawFoeReach, drawHoverTile, drawPreviewTag, drawRangeOverlay } from './range-overlay.js';
 import { drawUnits } from './render-units.js';
 import { drawHints, drawSidePanel, drawTurnOrderBar } from './render-hud.js';
 import { drawCampaignCompleteScreen, drawDefeatScreen, drawRewardScreen } from './render-screens.js';
@@ -49,6 +49,7 @@ export function createRenderer(canvas) {
     const acting = game.battle.phase === 'court' ? game.battle.units.find((u) => u.side === 'court' && u.hp > 0 && !u.acted) : null;
     drawUnits(ctx, game.battle, presenter.motion, unit ? unit.id : null, time);
     presenter.draw(ctx);
+    drawPreviewTag(ctx, game.battle, preview);
     drawTurnOrderBar(ctx, game, acting ? acting.id : unit ? unit.id : null);
     drawSidePanel(ctx, game, unit ?? (game.hover ? game.battle.units.find((u) => u.hp > 0 && u.x === game.hover.x && u.y === game.hover.y) : null), preview);
     drawHints(ctx, game);

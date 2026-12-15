@@ -46,7 +46,8 @@ function aim(controller) {
   for (const w of readyWardens(battle)) {
     for (const t of targetsInRange(battle, w)) {
       const p = previewAttack(battle, w, t);
-      const score = p.hit.modifiers.length * 10 + p.damage;
+      const mixed = p.hit.modifiers.some((m) => m.value < 0) && p.hit.modifiers.some((m) => m.value > 0);
+      const score = p.hit.modifiers.length * 10 + (mixed ? 25 : 0) + (p.chance < 100 ? 10 : 0) + p.damage;
       if (!best || score > best.score) best = { w, t, score };
     }
   }
@@ -118,6 +119,12 @@ export function runScript(controller, script) {
     else if (name === 'combo-aim') comboAim(controller);
     else if (name === 'until-miss') actUntilMiss(controller, Number(arg ?? 12));
     else if (name === 'until-reward') untilReward(controller);
+    else if (name === 'hover-foe') {
+      const foe = controller.game.battle.units.find((u) => u.hp > 0 && u.classId === arg);
+      controller.command('cancel');
+      controller.command('cancel');
+      if (foe) controller.command(`hover:${foe.x},${foe.y}`);
+    }
     else if (name === 'rounds') for (let i = 0; i < Number(arg); i += 1) autoRound(controller);
     else if (name === 'act') actSome(controller, Number(arg));
     else if (name === 'aim') aim(controller);

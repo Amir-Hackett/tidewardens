@@ -113,6 +113,26 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
   if (h && game.reach && game.reach.has(tileKey(h.x, h.y)) && !unit.moved) drawPathArrow(ctx, battle, pathTo(game.reach, tileKey(h.x, h.y)));
 }
 
+/** "72% · 6" tag over the hovered target: the hit chance and damage, on the board itself. */
+export function drawPreviewTag(ctx, battle, preview) {
+  if (!preview || preview.chance === undefined || preview.damage === undefined || preview.x === undefined) return;
+  const p = tileToScreen(preview.x, preview.y, tileHeight(battle, preview.x, preview.y));
+  const label = `${preview.chance}% · ${preview.damage} dmg${preview.lethal ? ' · KO' : ''}`;
+  ctx.font = '800 15px "Avenir Next", "Segoe UI", system-ui, sans-serif';
+  const w = ctx.measureText(label).width + 16;
+  const x = p.x + TILE / 2 - w / 2;
+  const y = p.y + TILE - 2;
+  ctx.fillStyle = 'rgba(20, 8, 10, 0.92)';
+  ctx.fillRect(x, y, w, 22);
+  ctx.strokeStyle = COLORS.threat;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, 22);
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x + w / 2, y + 11.5);
+}
+
 /** A hovered foe's danger zone (where it can walk, and strike from there) when no warden is selected. */
 export function drawFoeReach(ctx, battle, hover) {
   const foe = hover ? unitAt(battle, hover.x, hover.y) : null;

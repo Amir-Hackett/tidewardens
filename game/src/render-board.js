@@ -18,7 +18,26 @@ function jitter(x, y, i) {
   return v - Math.floor(v);
 }
 
+function grassTufts(ctx, x, y, gx, gy) {
+  ctx.strokeStyle = 'rgba(190, 220, 140, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < 3; i += 1) {
+    const bx = x + 8 + jitter(gx, gy, i + 40) * 40;
+    const by = y + 12 + jitter(gx, gy, i + 50) * 36;
+    ctx.moveTo(bx - 3, by);
+    ctx.lineTo(bx - 1, by - 5);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + 1, by - 7);
+    ctx.moveTo(bx + 3, by);
+    ctx.lineTo(bx + 4, by - 4);
+  }
+  ctx.stroke();
+}
+
 const DECORATE = {
+  meadow: grassTufts,
+  rise: grassTufts,
   reeds(ctx, x, y, gx, gy) {
     ctx.strokeStyle = '#a9c46a';
     ctx.lineWidth = 2;

@@ -322,9 +322,9 @@ export function drawUnits(ctx, battle, motion, selectedId, time) {
       ctx.ellipse(cx, cy, 25 + Math.sin(time * 5) * 2, 11, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    drawUnitFigure(ctx, u, cx, cy, 1.15);
+    drawUnitFigure(ctx, u, cx, cy, 1.25);
     if (u.hp > 0) {
-      drawHealthBar(ctx, u, cx - 8, cy - 62);
+      drawHealthBar(ctx, u, cx - 8, cy - 66);
       if (u.statuses.length) drawStatusChips(ctx, u, cx, cy + 10);
     }
     ctx.restore();

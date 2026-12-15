@@ -87,7 +87,8 @@ export function drawRewardScreen(ctx, campaign, result) {
     ctx.strokeRect(x + 1, y + 1, 328, 168);
     text(ctx, `[${i + 1}]`, x + 22, y + 32, 18, COLORS.gold, 800, 'left');
     text(ctx, choice.name, x + 60, y + 32, 20, '#ffffff', 800, 'left');
-    if (choice.kind === 'recruit') drawUnitFigure(ctx, createUnit('wardens', choice.classId, 0, 0), x + 50, y + 130, 1.5);
+    const classes = choice.kind === 'recruit' ? [choice.classId] : Object.keys(choice.apply).filter((c) => campaign.roster.includes(c));
+    classes.slice(0, 6).forEach((c, k) => drawUnitFigure(ctx, createUnit('wardens', c, 0, 0), x + 44 + k * (classes.length > 3 ? 48 : 76), y + 150, classes.length > 3 ? 1 : 1.4));
     wrap(ctx, choice.about, x + (choice.kind === 'recruit' ? 100 : 22), y + 70, choice.kind === 'recruit' ? 210 : 290, 16);
   });
 }

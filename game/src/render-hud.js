@@ -62,7 +62,7 @@ export function drawTurnOrderBar(ctx, game, activeId) {
   const card = 54;
   const gap = 4;
   let x = 318;
-  text(ctx, 'TURN ORDER', x, 16, 12, COLORS.muted, 800);
+  text(ctx, 'TURN ORDER · YOUR WARDENS', x, 16, 12, '#9fe0ff', 800);
   let lastSide = null;
   for (const { unit, done } of order) {
     if (lastSide && lastSide !== unit.side) {
@@ -73,6 +73,7 @@ export function drawTurnOrderBar(ctx, game, activeId) {
       ctx.lineTo(x + 2, 64);
       ctx.fill();
       x += 18;
+      text(ctx, 'THEN THE SILT COURT', x, 16, 12, '#ff9aa8', 800);
     }
     lastSide = unit.side;
     const active = unit.id === activeId;

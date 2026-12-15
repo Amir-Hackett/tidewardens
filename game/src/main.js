@@ -19,6 +19,8 @@ const controller = createGameController(seed, presenter);
 const renderer = createRenderer(canvas);
 attachInput(canvas, renderer, controller);
 controller.startMission();
+// Read-only handle for automated play-tests that drive the page with real mouse and key events.
+window.__tidewardens = controller.game;
 
 let frozen = false;
 if (script) {

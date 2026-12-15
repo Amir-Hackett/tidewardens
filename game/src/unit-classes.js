@@ -1,6 +1,4 @@
-// Every unit class, both sides: the Tidewardens (the player's six classes) and the Silt Court
-// (the enemy's mud spirits, their elite and the Drowned Abbot). Stats only; abilities live in
-// abilities.js and behaviour in enemy-ai.js. `shape` names the silhouette render-units.js draws.
+// Every unit class of both sides: stats only (abilities.js and enemy-ai.js hold the rest).
 
 export const SIDE_WARDENS = 'wardens';
 export const SIDE_COURT = 'court';

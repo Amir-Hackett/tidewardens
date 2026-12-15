@@ -1,6 +1,4 @@
-// The screens between battles, drawn over the dimmed board: mission won (its statistics, the
-// campaign track with the missions ahead, and the two reward cards), mission lost (retry), and
-// the campaign's end with its totals.
+// The screens between battles: mission won with rewards, mission lost, campaign end.
 import { SCREEN } from './layout.js';
 import { COLORS, font } from './palette.js';
 import { MISSIONS } from './missions.js';

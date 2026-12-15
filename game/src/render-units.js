@@ -5,6 +5,7 @@ import { tileHeight } from './terrain.js';
 import { classOf } from './unit-classes.js';
 import { STATUS } from './status-effects.js';
 import { COLORS, font } from './palette.js';
+import { unitRects } from './label-layout.js';
 
 const INK = '#12161a';
 
@@ -430,7 +431,7 @@ export function unitScreenPoint(battle, at) {
  * Every living (or just-fallen) unit, back row first. `motion` gives each unit's drawn tile
  * position, shake and fade; `selectedId` gets the lantern ring.
  */
-export function drawUnits(ctx, battle, motion, selectedId, time) {
+export function drawUnits(ctx, battle, motion, selectedId, time, space) {
   const list = battle.units.filter((u) => u.hp > 0 || motion.fading(u.id)).map((u) => ({ u, at: motion.positionOf(u) }));
   list.sort((a, b) => a.at.y - b.at.y);
   for (const { u, at } of list) {
@@ -452,6 +453,7 @@ export function drawUnits(ctx, battle, motion, selectedId, time) {
     }
     drawUnitFigure(ctx, u, cx, cy, BOARD_FIGURE_SCALE);
     if (u.hp > 0) {
+      if (space) for (const r of unitRects(cx, cy, u.statuses.length)) space.reserve(r);
       drawHealthBar(ctx, u, cx, cy - 72);
       if (u.statuses.length) drawStatusPips(ctx, u, cx, cy);
     }

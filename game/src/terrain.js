@@ -1,7 +1,4 @@
-// Terrain types and the tide. A map is rows of one-letter terrain codes; each code gives the
-// tile's height, its movement cost, the cover it lends a defender and whether it blocks sight.
-// Low ground (height 0) floods while the tide is high: flooded tiles cost more to cross, spoil an
-// attacker's footing and put out fire and tar.
+// Terrain types (height, move cost, cover, sight) and the tide that floods low ground.
 import { tileKey } from './grid.js';
 
 export const TERRAIN = {

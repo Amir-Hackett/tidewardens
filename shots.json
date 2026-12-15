@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?seed=3&script=play-to:2;rounds:1;act:1;combo-aim", "quality": 60 },
   { "name": "2-high-tide.jpg", "query": "?seed=7&script=rounds:3;until-miss:12", "quality": 60 },
-  { "name": "3-boss.jpg", "query": "?seed=7&script=play-to:3;rounds:4;act:2", "quality": 60 },
+  { "name": "3-boss.jpg", "query": "?seed=5&script=play-to:3;rounds:5;act:2", "quality": 60 },
   { "name": "4-victory.jpg", "query": "?seed=1&script=play-to:3;until-reward", "quality": 70 }
 ]

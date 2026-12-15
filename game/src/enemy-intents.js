@@ -1,14 +1,13 @@
-// What each foe will do next, fixed at the start of the wardens' phase and shown as a badge over
-// it and a line in the side panel. On its turn the foe does what it showed (enemy-ai.js), unless
-// its target has fallen or got out of reach, and then the log says so.
+// What each foe will do next, fixed as the wardens' phase begins and honoured by enemy-ai.js.
 import { planEnemyTurn, bellWouldToll } from './enemy-ai.js';
 import { classOf } from './unit-classes.js';
 import { hasStatus } from './status-effects.js';
+import { drawLeader, spotsAround } from './label-layout.js';
 
 function intentFor(battle, foe) {
   const boss = classOf(foe).boss;
-  const summon = boss && battle.round % 3 === 0 ? ', calls a Mireling' : '';
-  if (boss && bellWouldToll(battle, foe)) return { kind: 'bell', badge: 'BELL 4', words: `tolls the bell: 4 to wardens within 2${summon}` };
+  const summon = boss && battle.round % 3 === 0 ? ' + summons' : '';
+  if (boss && bellWouldToll(battle, foe)) return { kind: 'bell', badge: 'BELL 4', words: `bell: 4 dmg within 2${summon}` };
   const plan = planEnemyTurn(battle, foe);
   if (!plan.strike) return { kind: 'move', badge: 'MOVE', words: `advances; strikes anyone in reach${summon}` };
   const { target, preview } = plan.strike;
@@ -30,25 +29,28 @@ export function intentOf(battle, foe) {
 const TONES = { attack: '#d4202c', bell: '#1f6fd1', move: '#6b5a7a', stunned: '#7a68c9' };
 
 /** The intent badges over the Silt Court, drawn above everything on the board. */
-export function drawIntentBadges(ctx, battle, pointOf) {
+export function drawIntentBadges(ctx, battle, pointOf, space) {
   if (battle.phase !== 'wardens') return;
   ctx.font = '800 12px "Avenir Next", "Segoe UI", system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  for (const foe of battle.units) {
-    const intent = foe.side === 'court' && foe.hp > 0 ? intentOf(battle, foe) : null;
-    if (!intent) continue;
+  const foes = battle.units.filter((foe) => foe.side === 'court' && foe.hp > 0 && intentOf(battle, foe));
+  foes.sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const foe of foes) {
+    const intent = intentOf(battle, foe);
     const p = pointOf(foe);
-    p.y = Math.max(p.y, 202);
     const w = ctx.measureText(intent.badge).width + 12;
+    const spots = spotsAround(p.x, p.y, w, 17);
+    const r = space ? space.place(spots) : spots[0];
+    if (r.y + 17 < p.y - 76) drawLeader(ctx, r, p.x, p.y - 76, TONES[intent.kind]);
     ctx.fillStyle = TONES[intent.kind];
     ctx.strokeStyle = '#12161a';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(p.x - w / 2 - 6, p.y - 94, w, 17, 8);
+    ctx.roundRect(r.x, r.y, w, 17, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(intent.badge, p.x - 6, p.y - 85);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(intent.badge, r.x + w / 2, r.y + 9);
   }
 }

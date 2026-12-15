@@ -1,6 +1,4 @@
-// Where each unit is drawn while it moves: units ease from tile to tile along their path, hop
-// when they strike, shake when hit and fade out when they fall. The rules have already moved a
-// unit; this only decides how the screen catches up.
+// Where each unit is drawn: easing along paths, hops, shakes and fades.
 
 const STEP_SECONDS = 0.13;
 const FAST_STEP_SECONDS = 0.07;

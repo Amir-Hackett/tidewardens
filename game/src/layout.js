@@ -1,6 +1,4 @@
-// Where everything sits on the fixed 1280x720 logical screen (scaled to the window): the turn
-// order bar on top, the board on the left, the side panel on the right, and the conversions
-// between board tiles and screen pixels (raised tiles are drawn higher up the screen).
+// Where everything sits on the 1280x720 logical screen, and tile/screen conversions.
 import { GRID_COLS, GRID_ROWS } from './grid.js';
 
 export const SCREEN = { width: 1280, height: 720 };

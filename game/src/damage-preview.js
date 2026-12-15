@@ -1,6 +1,4 @@
-// What an attack or damaging ability will do, before the click: damage after armour and every
-// bonus, the hit chance and its modifiers, the target's health after, and whether it is lethal.
-// The same numbers drive the resolution in combat.js, so the preview never lies.
+// What an attack will do before the click; combat.js resolves with the same numbers.
 import { tileHeight } from './terrain.js';
 import { hasStatus, STATUS } from './status-effects.js';
 import { hitChance } from './hit-chance.js';

@@ -75,7 +75,8 @@ export function drawTurnOrderBar(ctx, game, activeId) {
       ctx.lineTo(x + 12, 50);
       ctx.lineTo(x + 2, 64);
       ctx.fill();
-      x += 18;
+      ctx.font = font(12, 800);
+      x = Math.max(x + 18, 318 + ctx.measureText('TURN ORDER · YOUR WARDENS').width + 14);
       text(ctx, 'THEN THE SILT COURT', x, 16, 12, '#ff9aa8', 800);
     }
     lastSide = unit.side;
@@ -253,10 +254,22 @@ function drawComboLine(ctx, preview, x, y, w) {
 function drawIntents(ctx, battle, x, y, w, h) {
   panelBox(ctx, x, y, w, h, '#8a3a3a');
   text(ctx, 'NEXT, THE SILT COURT WILL…', x + 14, y + 20, 12, '#ffb3bd', 800);
-  courtActingOrder(battle).slice(0, 5).forEach((foe, i) => {
+  const foes = courtActingOrder(battle).filter((foe) => intentOf(battle, foe));
+  const rows = foes.length > 5 ? 4 : 5;
+  foes.slice(0, rows).forEach((foe, i) => {
     const intent = intentOf(battle, foe);
-    if (intent) text(ctx, `${foe.name}: ${intent.words}`, x + 14, y + 42 + i * 19, 13, intent.kind === 'attack' ? '#ff9aa8' : '#cfd8da', 700);
+    text(ctx, fitText(ctx, `${foe.name}: ${intent.words}`, w - 28, 13, 700), x + 14, y + 39 + i * 17, 13, intent.kind === 'attack' ? '#ff9aa8' : '#cfd8da', 700);
   });
+  if (foes.length > rows) text(ctx, `+${foes.length - rows} more: see the badges on the board`, x + 14, y + 39 + rows * 17, 12, COLORS.muted, 700);
+}
+
+/** Cut a line to fit `max` pixels, ending it with an ellipsis. */
+function fitText(ctx, value, max, size, weight) {
+  ctx.font = font(size, weight);
+  if (ctx.measureText(value).width <= max) return value;
+  let s = value;
+  while (s.length > 1 && ctx.measureText(`${s}…`).width > max) s = s.slice(0, -1);
+  return `${s.trimEnd()}…`;
 }
 
 function drawLog(ctx, game, x, y, w, h) {
@@ -270,7 +283,7 @@ function drawLog(ctx, game, x, y, w, h) {
     ctx.beginPath();
     ctx.rect(x + 8, y + 26, w - 16, h - 30);
     ctx.clip();
-    text(ctx, l.text, x + 14, y + 42 + i * 19, 13, tones[l.tone] ?? '#cfd8da', l.tone === 'miss' || l.tone === 'combo' ? 800 : 600);
+    text(ctx, fitText(ctx, l.text, w - 28, 13, 800), x + 14, y + 39 + i * 17, 13, tones[l.tone] ?? '#cfd8da', l.tone === 'miss' || l.tone === 'combo' ? 800 : 600);
     ctx.restore();
   });
 }
@@ -284,19 +297,37 @@ export function drawSidePanel(ctx, game, unit, preview) {
   drawLog(ctx, game, x, y + 484, width, 120);
 }
 
-/** Key hints and the overlay legend under the board, and the notice pill above them. */
-export function drawHints(ctx, game) {
-  const y = BOARD.y + BOARD.height + 2;
+const LEGEND = {
+  move: { label: 'move', fill: 'rgba(190, 240, 255, 0.7)', edge: '#4fa8ff' },
+  attack: { label: 'attack reach', edge: '#ff4a55' },
+  ability: { label: 'ability reach', fill: 'rgba(255, 236, 150, 0.6)', edge: '#e0a000' },
+  foe: { label: 'foe can walk', fill: 'rgba(190, 120, 255, 0.5)', edge: '#a060ff' },
+  'foe-strike': { label: 'foe can strike', edge: '#ff4a55' },
+};
+
+/** Key hints and the legend of the overlays on screen under the board, and the notice pill. */
+export function drawHints(ctx, game, legend = []) {
+  const y = BOARD.y + BOARD.height;
   ctx.lineWidth = 2;
-  ctx.fillStyle = 'rgba(190, 240, 255, 0.6)';
-  ctx.fillRect(BOARD.x, y + 2, 14, 14);
-  ctx.strokeStyle = '#4fa8ff';
-  ctx.strokeRect(BOARD.x, y + 2, 14, 14);
-  text(ctx, 'move', BOARD.x + 20, y + 14, 13, '#cfe3e6', 700);
-  ctx.strokeStyle = '#ff4a55';
-  ctx.strokeRect(BOARD.x + 64, y + 2, 14, 14);
-  text(ctx, 'attack reach', BOARD.x + 84, y + 14, 13, '#cfe3e6', 700);
-  text(ctx, 'Click: select / move / attack   Q ability   U undo   W wait   Tab next unit   E end turn', BOARD.x + 190, y + 14, 13, COLORS.muted, 700);
+  let lx = BOARD.x;
+  for (const key of legend) {
+    const item = LEGEND[key];
+    if (item.fill) {
+      ctx.fillStyle = item.fill;
+      ctx.fillRect(lx, y + 2, 14, 14);
+    }
+    ctx.strokeStyle = item.edge;
+    ctx.strokeRect(lx, y + 2, 14, 14);
+    text(ctx, item.label, lx + 19, y + 14, 13, '#e6f0f2', 800);
+    ctx.font = font(13, 800);
+    lx += 32 + ctx.measureText(item.label).width;
+  }
+  ctx.save();
+  ctx.font = font(13, 700);
+  const keys = 'Click: select / move / attack   Q ability   U undo   W wait   Tab next unit   E end turn';
+  const kx = BOARD.x + BOARD.width - ctx.measureText(keys).width;
+  ctx.restore();
+  text(ctx, keys, Math.max(lx + 6, kx), y + 14, 13, COLORS.muted, 700);
   const n = game.notice;
   if (n && n.age < 4.5) {
     const tones = { warn: '#ff8a8a', miss: '#ffffff', confirm: COLORS.gold, brief: '#ffe9a8', phase: '#9fe0ff', info: '#e8efe9' };

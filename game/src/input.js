@@ -1,6 +1,4 @@
-// Mouse and keyboard to command strings. Click a unit to select it, a tile to move, a foe to
-// attack; hovering sets the preview. Keys: Q ability, U undo, W wait, Tab next unit, E end turn
-// (asks once while wardens have not acted), Esc cancel, 1/2 pick a reward, R retry, N new run.
+// Mouse and keyboard to command strings.
 import { screenToTile, SCREEN } from './layout.js';
 import { tileHeight } from './terrain.js';
 

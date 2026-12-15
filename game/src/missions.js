@@ -1,9 +1,4 @@
-// The four missions of the campaign: each map (rows of terrain codes, see terrain.js), where
-// the wardens deploy, the Silt Court's force and the objective that ends the battle.
-//
-//  .  meadow    :  grassy rise (h1)   ^  crag (h2)      r  reeds (cover)   t  thicket (h1, cover)
-//  u  ruins (heavy cover)   #  wall (blocks sight)   ~  deep water   w  shallows   m  mud
-//  x  brambles (hazard)     b  beacon (h1)
+// The four missions: map (terrain codes, see terrain.js), deployment, foes and objective.
 
 export const MISSIONS = [
   {

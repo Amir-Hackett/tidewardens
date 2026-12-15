@@ -4,6 +4,7 @@ import { tileHeight } from './terrain.js';
 import { STATUS } from './status-effects.js';
 import { COLORS, font } from './palette.js';
 import { createUnitMotion } from './unit-motion.js';
+import { spotsAround } from './label-layout.js';
 
 const LIFE = 1.6;
 
@@ -20,8 +21,7 @@ export function createPresenter(sound) {
 
   function float(game, at, text, color, size = 26, sub = null) {
     if (!at) return;
-    const stack = floaters.filter((f) => f.tx === at.x && f.ty === at.y && f.age < 0.5).length;
-    floaters.push({ tx: at.x, ty: at.y, text, color, size, sub, age: 0, lift: stack * 22, battle: game.battle });
+    floaters.push({ tx: at.x, ty: at.y, text, color, size, sub, age: 0, battle: game.battle });
   }
 
   return {
@@ -104,12 +104,23 @@ export function createPresenter(sound) {
       floaters = floaters.filter((f) => f.age < 0.9);
       for (const f of floaters) f.age = Math.min(f.age, age);
     },
-    draw(ctx) {
+    draw(ctx, space) {
+      if (banner && space) space.reserve({ x: BOARD.x + BOARD.width / 2 - 272, y: BOARD.y + BOARD.height - 156, w: 544, h: 74 });
       for (const f of floaters) {
         const h = tileHeight(f.battle, f.tx, f.ty);
         const k = f.age / LIFE;
-        const x = BOARD.x + f.tx * TILE + TILE / 2;
-        const y = BOARD.y + f.ty * TILE - h * HEIGHT_STEP - 46 - f.lift - k * 30;
+        const cx = BOARD.x + f.tx * TILE + TILE / 2;
+        const cy = BOARD.y + f.ty * TILE + TILE * 0.8 - h * HEIGHT_STEP - k * 14;
+        ctx.font = font(f.size, 800);
+        const tw = ctx.measureText(f.text).width + 8;
+        ctx.font = font(14, 700);
+        const sw = f.sub ? ctx.measureText(f.sub).width + 14 : 0;
+        const w = Math.max(tw, sw);
+        const bh = f.size + (f.sub ? 22 : 0);
+        const spots = spotsAround(cx, cy, w, bh);
+        const r = space ? space.place(spots) : spots[0];
+        const x = r.x + w / 2;
+        const y = r.y + bh - f.size / 2;
         ctx.globalAlpha = Math.min(1, (1 - k) * 2.2);
         ctx.font = font(f.size, 800);
         ctx.textAlign = 'center';
@@ -121,11 +132,10 @@ export function createPresenter(sound) {
         ctx.fillText(f.text, x, y);
         if (f.sub) {
           ctx.font = font(14, 700);
-          const w = ctx.measureText(f.sub).width + 14;
           ctx.fillStyle = 'rgba(10, 14, 18, 0.9)';
-          ctx.fillRect(x - w / 2, y - 40, w, 20);
+          ctx.fillRect(x - sw / 2, r.y, sw, 20);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(f.sub, x, y - 29.5);
+          ctx.fillText(f.sub, x, r.y + 10.5);
         }
         ctx.globalAlpha = 1;
       }

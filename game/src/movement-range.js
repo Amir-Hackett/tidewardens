@@ -1,6 +1,4 @@
-// Where a unit can move this turn: a cheapest-path search over the tiles' movement costs. Foes
-// block the way, allies may be passed through but not stood on. Returns each reachable tile with
-// its cost and the path to it, for the overlay, the path arrow and the move itself.
+// Where a unit can move this turn: a cheapest-path search; foes block, allies can be passed.
 import { GRID_COLS, GRID_ROWS, keyToTile, neighbours, tileKey } from './grid.js';
 import { moveCost } from './terrain.js';
 import { effectiveMove } from './status-effects.js';

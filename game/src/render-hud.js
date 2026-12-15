@@ -1,0 +1,277 @@
+// The heads-up display: the turn-order bar of unit portraits along the top (the active unit
+// marked), the round and tide gauge, and the side panel: the mission and its place in the
+// campaign, the objective and the count of foes left, the selected unit's card, the attack or
+// ability preview with every hit modifier listed, and the battle log. Key hints run underneath.
+import { BOARD, SIDE_PANEL, TILE } from './layout.js';
+import { COLORS, font } from './palette.js';
+import { drawUnitFigure } from './render-units.js';
+import { turnOrderFor } from './turn-order.js';
+import { tideForecast, terrainAt, isFlooded } from './terrain.js';
+import { objectiveProgress, MISSIONS } from './missions.js';
+import { classOf } from './unit-classes.js';
+import { abilityOf } from './abilities.js';
+import { STATUS } from './status-effects.js';
+
+function text(ctx, value, x, y, size, color, weight = 600, align = 'left') {
+  ctx.font = font(size, weight);
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(value, x, y);
+}
+
+function panelBox(ctx, x, y, w, h, edge = COLORS.panelEdge) {
+  ctx.fillStyle = COLORS.panel;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+/** The tide gauge: a little wave and the forecast in words. */
+function drawTideGauge(ctx, battle, x, y) {
+  const high = battle.tideLevel > 0;
+  const f = tideForecast(battle);
+  ctx.fillStyle = high ? '#2e7fa3' : '#264a5a';
+  ctx.fillRect(x, y, 26, 18);
+  ctx.strokeStyle = '#bfeaff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const wy = y + (high ? 6 : 12);
+  ctx.moveTo(x + 2, wy);
+  ctx.quadraticCurveTo(x + 8, wy - 4, x + 13, wy);
+  ctx.quadraticCurveTo(x + 18, wy + 4, x + 24, wy);
+  ctx.stroke();
+  const when = Number.isFinite(f.roundsLeft) ? `${f.next === 'high' ? 'rises' : 'ebbs'} in ${f.roundsLeft}` : 'held high by the bell';
+  text(ctx, `TIDE ${high ? 'HIGH' : 'LOW'} · ${when}`, x + 34, y + 15, 15, high ? '#9fe0ff' : '#cfe3e6', 700);
+}
+
+/** The top bar: round, phase and tide on the left, the portrait turn order on the right. */
+export function drawTurnOrderBar(ctx, game, activeId) {
+  const battle = game.battle;
+  ctx.fillStyle = '#0a1115';
+  ctx.fillRect(0, 0, 1280, 96);
+  ctx.fillStyle = COLORS.panelEdge;
+  ctx.fillRect(0, 95, 1280, 1);
+  text(ctx, 'TIDEWARDENS', 20, 24, 14, COLORS.gold, 800);
+  const yours = battle.phase === 'wardens';
+  text(ctx, `Round ${battle.round} · ${yours ? 'YOUR TURN' : 'SILT COURT'}`, 20, 54, 24, yours ? '#ffffff' : '#ff9aa8', 800);
+  drawTideGauge(ctx, battle, 20, 66);
+
+  const order = turnOrderFor(battle);
+  const card = 54;
+  const gap = 4;
+  let x = 318;
+  text(ctx, 'TURN ORDER', x, 16, 12, COLORS.muted, 800);
+  let lastSide = null;
+  for (const { unit, done } of order) {
+    if (lastSide && lastSide !== unit.side) {
+      ctx.fillStyle = COLORS.court;
+      ctx.beginPath();
+      ctx.moveTo(x + 2, 36);
+      ctx.lineTo(x + 12, 50);
+      ctx.lineTo(x + 2, 64);
+      ctx.fill();
+      x += 18;
+    }
+    lastSide = unit.side;
+    const active = unit.id === activeId;
+    ctx.fillStyle = unit.side === 'wardens' ? '#123645' : '#3a1520';
+    ctx.fillRect(x, 24, card, 64);
+    drawUnitFigure(ctx, unit, x + card / 2, 70, 0.72);
+    ctx.fillStyle = unit.side === 'wardens' ? COLORS.hpGood : COLORS.hpFoe;
+    ctx.fillRect(x + 3, 83, ((card - 6) * unit.hp) / unit.maxHp, 3);
+    if (done) {
+      ctx.fillStyle = 'rgba(8, 12, 14, 0.62)';
+      ctx.fillRect(x, 24, card, 64);
+    }
+    ctx.strokeStyle = active ? COLORS.gold : unit.side === 'wardens' ? COLORS.warden : COLORS.court;
+    ctx.lineWidth = active ? 4 : 1.5;
+    ctx.strokeRect(x + 1, 25, card - 2, 62);
+    if (active) {
+      ctx.fillStyle = COLORS.gold;
+      ctx.fillRect(x, 6, card, 15);
+      text(ctx, 'ACTIVE', x + card / 2, 18, 11, '#1b1405', 800, 'center');
+    }
+    x += card + gap;
+  }
+}
+
+function hpBar(ctx, x, y, w, unit) {
+  ctx.fillStyle = '#0a0f12';
+  ctx.fillRect(x, y, w, 12);
+  ctx.fillStyle = unit.side === 'wardens' ? COLORS.hpGood : COLORS.hpFoe;
+  ctx.fillRect(x, y, (w * unit.hp) / unit.maxHp, 12);
+}
+
+function drawMissionBox(ctx, game, x, y, w) {
+  const battle = game.battle;
+  const m = battle.mission;
+  panelBox(ctx, x, y, w, 132, '#6b5a2a');
+  text(ctx, `MISSION ${battle.missionIndex + 1} OF ${MISSIONS.length}`, x + 14, y + 22, 14, COLORS.gold, 800);
+  for (let i = 0; i < MISSIONS.length; i += 1) {
+    ctx.fillStyle = i < battle.missionIndex ? COLORS.gold : i === battle.missionIndex ? '#ffffff' : '#34474f';
+    ctx.beginPath();
+    ctx.arc(x + w - 70 + i * 18, y + 17, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  text(ctx, m.name, x + 14, y + 50, 23, '#ffffff', 800);
+  text(ctx, `Objective: ${m.objectiveText}`, x + 14, y + 74, 15, '#ffe9a8', 700);
+  text(ctx, objectiveProgress(battle), x + 14, y + 94, 13, COLORS.muted, 600);
+  const left = battle.units.filter((u) => u.side === 'court' && u.hp > 0).length;
+  ctx.fillStyle = '#3a1520';
+  ctx.fillRect(x + 10, y + 102, w - 20, 24);
+  text(ctx, 'ENEMIES LEFT', x + 18, y + 119, 14, '#ffb3bd', 800);
+  text(ctx, String(left), x + 136, y + 121, 20, '#ff6b6b', 800);
+  for (let i = 0; i < left; i += 1) {
+    const dx = x + 172 + i * 17;
+    if (dx > x + w - 20) break;
+    ctx.fillStyle = COLORS.court;
+    ctx.beginPath();
+    ctx.moveTo(dx, y + 114);
+    ctx.lineTo(dx + 7, y + 107);
+    ctx.lineTo(dx + 14, y + 114);
+    ctx.lineTo(dx + 7, y + 121);
+    ctx.fill();
+  }
+}
+
+function drawUnitCard(ctx, unit, x, y, w) {
+  panelBox(ctx, x, y, w, 132);
+  if (!unit) {
+    text(ctx, 'Select a warden', x + 14, y + 30, 18, '#ffffff', 700);
+    text(ctx, 'Click a blue unit, or press Tab.', x + 14, y + 54, 14, COLORS.muted);
+    return;
+  }
+  const def = classOf(unit);
+  ctx.fillStyle = unit.side === 'wardens' ? '#123645' : '#3a1520';
+  ctx.fillRect(x + 10, y + 10, 74, 86);
+  drawUnitFigure(ctx, unit, x + 47, y + 82, 1.3);
+  text(ctx, unit.name, x + 96, y + 30, 20, '#ffffff', 800);
+  text(ctx, `${def.name} · ${def.role}`, x + 96, y + 50, 14, unit.side === 'wardens' ? '#9fe0ff' : '#ffb3bd', 700);
+  hpBar(ctx, x + 96, y + 58, w - 150, unit);
+  text(ctx, `${unit.hp}/${unit.maxHp}`, x + w - 12, y + 69, 14, '#ffffff', 800, 'right');
+  const range = unit.minRange === unit.maxRange ? `${unit.maxRange}` : `${unit.minRange}-${unit.maxRange}`;
+  text(ctx, `MOVE ${unit.move}   RANGE ${range}   ATK ${unit.attack}   ARM ${unit.armor}`, x + 96, y + 90, 13, '#dfe8ea', 700);
+  let sx = x + 10;
+  for (const s of unit.statuses) {
+    ctx.fillStyle = STATUS[s.id].color;
+    ctx.fillRect(sx, y + 102, 74, 18);
+    text(ctx, `${STATUS[s.id].name} ${s.turns}`, sx + 37, y + 115, 11, '#10161a', 800, 'center');
+    sx += 78;
+  }
+  const ability = abilityOf(unit);
+  if (ability && unit.statuses.length < 2) {
+    const ready = unit.cooldown === 0;
+    text(ctx, `[Q] ${ability.name}: ${ready ? 'ready' : `${unit.cooldown} turn${unit.cooldown > 1 ? 's' : ''}`}`, x + w - 12, y + 116, 14, ready ? COLORS.gold : COLORS.muted, 800, 'right');
+  }
+}
+
+function drawPreview(ctx, game, preview, x, y, w) {
+  const battle = game.battle;
+  panelBox(ctx, x, y, w, 196, preview && !preview.refused ? '#8a3a3a' : COLORS.panelEdge);
+  if (!preview) {
+    const h = game.hover;
+    if (!h) {
+      text(ctx, 'Hover a foe to preview the attack', x + 14, y + 30, 15, COLORS.muted, 700);
+      return;
+    }
+    const t = terrainAt(battle, h.x, h.y);
+    text(ctx, `TILE: ${t.name.toUpperCase()}`, x + 14, y + 28, 15, '#ffffff', 800);
+    const lines = [`Height ${t.height}${t.height ? ': +15% to hit downhill, +1 reach' : ''}`];
+    lines.push(t.cover ? `Cover ${t.cover}%: ranged shots at it are harder` : 'No cover');
+    lines.push(Number.isFinite(t.cost) ? `Move cost ${t.cost}${isFlooded(battle, h.x, h.y) ? ' (+1 flooded)' : ''}` : 'Impassable');
+    if (t.hazard) lines.push(`Hazard: ${t.hazard} damage to anyone who stops here`);
+    if (isFlooded(battle, h.x, h.y)) lines.push('Flooded: -15% to hit from here, no fire');
+    lines.forEach((l, i) => text(ctx, l, x + 14, y + 54 + i * 21, 14, '#cfe3e6', 600));
+    return;
+  }
+  if (preview.refused) {
+    text(ctx, preview.ability ? 'CAN\'T USE HERE' : 'CAN\'T ATTACK', x + 14, y + 30, 16, '#ff8a8a', 800);
+    text(ctx, preview.refused, x + 14, y + 56, 15, '#ffffff', 700);
+    return;
+  }
+  const target = battle.units.find((u) => u.id === preview.targetId);
+  text(ctx, preview.ability ? `${preview.ability.toUpperCase()} PREVIEW` : 'ATTACK PREVIEW', x + 14, y + 26, 15, '#ffb3bd', 800);
+  if (!target || preview.damage === undefined || preview.hit === undefined) {
+    text(ctx, preview.words ?? '', x + 14, y + 54, 15, COLORS.gold, 700);
+    return;
+  }
+  text(ctx, `→ ${target.name}`, x + w - 14, y + 26, 15, '#ffffff', 700, 'right');
+  text(ctx, `${preview.chance}%`, x + 14, y + 66, 34, '#ffffff', 800);
+  text(ctx, 'TO HIT', x + 14, y + 82, 11, COLORS.muted, 800);
+  text(ctx, `${preview.damage}`, x + 130, y + 66, 34, '#ff6b6b', 800);
+  text(ctx, 'DAMAGE', x + 130, y + 82, 11, COLORS.muted, 800);
+  text(ctx, preview.lethal ? 'LETHAL' : `HP ${preview.hpBefore} → ${preview.hpAfter}`, x + w - 14, y + 62, preview.lethal ? 22 : 18, preview.lethal ? COLORS.gold : '#ffffff', 800, 'right');
+  let ly = y + 104;
+  text(ctx, `base ${preview.hit.base}%`, x + 14, ly, 13, COLORS.muted, 700);
+  ly += 18;
+  for (const m of preview.hit.modifiers.slice(0, 4)) {
+    const sign = m.value > 0 ? `+${m.value}%` : m.value < 0 ? `${m.value}%` : '±0';
+    text(ctx, sign, x + 14, ly, 14, m.value > 0 ? '#8dffa8' : m.value < 0 ? '#ff8a8a' : COLORS.muted, 800);
+    text(ctx, m.label, x + 70, ly, 14, '#e8efe9', 600);
+    ly += 18;
+  }
+  if (preview.combo) {
+    ctx.fillStyle = 'rgba(255, 207, 90, 0.16)';
+    ctx.fillRect(x + 8, y + 170, w - 16, 22);
+    text(ctx, preview.combo, x + 14, y + 186, 13, COLORS.gold, 800);
+  }
+}
+
+function drawLog(ctx, game, x, y, w, h) {
+  panelBox(ctx, x, y, w, h);
+  text(ctx, 'BATTLE LOG', x + 14, y + 20, 12, COLORS.muted, 800);
+  const lines = game.battle.log.slice(-5);
+  const tones = { miss: '#d9e2ff', combo: COLORS.gold, court: '#ff9aa8', wardens: '#9fe0ff', tide: '#9fe0ff', hazard: '#d08bff' };
+  lines.forEach((l, i) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 8, y + 26, w - 16, h - 30);
+    ctx.clip();
+    text(ctx, l.text, x + 14, y + 42 + i * 19, 13, tones[l.tone] ?? '#cfd8da', l.tone === 'miss' || l.tone === 'combo' ? 800 : 600);
+    ctx.restore();
+  });
+}
+
+/** The side panel, top to bottom. */
+export function drawSidePanel(ctx, game, unit, preview) {
+  const { x, y, width } = SIDE_PANEL;
+  drawMissionBox(ctx, game, x, y, width);
+  drawUnitCard(ctx, unit, x, y + 140, width);
+  drawPreview(ctx, game, preview, x, y + 280, width);
+  drawLog(ctx, game, x, y + 484, width, 120);
+}
+
+/** Key hints and the overlay legend under the board, and the notice pill above them. */
+export function drawHints(ctx, game) {
+  const y = BOARD.y + BOARD.height + 12;
+  ctx.fillStyle = 'rgba(79, 208, 255, 0.35)';
+  ctx.fillRect(BOARD.x, y + 2, 14, 14);
+  ctx.strokeStyle = COLORS.move;
+  ctx.strokeRect(BOARD.x, y + 2, 14, 14);
+  text(ctx, 'move', BOARD.x + 20, y + 14, 13, '#cfe3e6', 700);
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = COLORS.threat;
+  ctx.strokeRect(BOARD.x + 64, y + 2, 14, 14);
+  ctx.setLineDash([]);
+  text(ctx, 'attack reach', BOARD.x + 84, y + 14, 13, '#cfe3e6', 700);
+  text(ctx, 'Click: select / move / attack   Q ability   U undo   W wait   Tab next unit   E end turn', BOARD.x + 190, y + 14, 13, COLORS.muted, 700);
+  const n = game.notice;
+  if (n && n.age < 4.5) {
+    const tones = { warn: '#ff8a8a', miss: '#ffffff', confirm: COLORS.gold, brief: '#ffe9a8', phase: '#9fe0ff', info: '#e8efe9' };
+    ctx.font = font(16, 800);
+    const w = Math.min(BOARD.width - 20, ctx.measureText(n.text).width + 36);
+    const cx = BOARD.x + BOARD.width / 2;
+    const py = BOARD.y + BOARD.height - 44;
+    ctx.globalAlpha = Math.min(1, (4.5 - n.age) * 2);
+    ctx.fillStyle = n.tone === 'miss' ? 'rgba(40, 50, 90, 0.94)' : 'rgba(10, 16, 20, 0.92)';
+    ctx.fillRect(cx - w / 2, py, w, 34);
+    ctx.strokeStyle = tones[n.tone] ?? '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - w / 2, py, w, 34);
+    text(ctx, n.text, cx, py + 23, 16, tones[n.tone] ?? '#ffffff', 800, 'center');
+    ctx.globalAlpha = 1;
+  }
+  void TILE;
+}

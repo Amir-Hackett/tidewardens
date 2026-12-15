@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?seed=7&script=rounds:2;act:1;aim" },
+  { "name": "2-aim.jpg", "query": "?seed=7&script=rounds:1;act:1;aim-ability" },
+  { "name": "3-fight.jpg", "query": "?seed=7&script=play-to:2;rounds:2" },
+  { "name": "4-campaign.jpg", "query": "?seed=7&script=play-to:1;rounds:1" }
+]

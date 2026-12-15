@@ -4,7 +4,6 @@ import { manhattan } from './grid.js';
 import { tileHeight } from './terrain.js';
 import { sightBlocker } from './line-of-sight.js';
 
-/** The longest reach `unit` has from (x, y) against a target at `targetHeight`. */
 export function reachFrom(battle, unit, x, y, targetHeight = 0) {
   const ranged = unit.maxRange > 1;
   const highGround = tileHeight(battle, x, y) > targetHeight;

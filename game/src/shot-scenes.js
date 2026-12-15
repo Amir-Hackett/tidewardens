@@ -58,7 +58,7 @@ function aimAbility(controller) {
     const target = chooseAbilityTarget(battle, w);
     if (!target) continue;
     controller.command(`select:${w.id}`);
-    controller.command('ability');
+    controller.command(target.slot ? 'ability2' : 'ability');
     controller.command(`hover:${target.x},${target.y}`);
     return;
   }

@@ -9,9 +9,9 @@ function overlap(a, b) {
 }
 
 /** The screen rectangles a unit standing at base point (cx, cy) covers. */
-export function unitRects(cx, cy, statusCount) {
+export function unitRects(cx, cy, statusCount, big = false) {
   const rects = [
-    { x: cx - 26, y: cy - 60, w: 52, h: 70 },
+    big ? { x: cx - 38, y: cy - 92, w: 76, h: 104 } : { x: cx - 26, y: cy - 60, w: 52, h: 70 },
     { x: cx - 28, y: cy - 75, w: 64, h: 16 },
   ];
   if (statusCount) rects.push({ x: cx + 20, y: cy - 49, w: 18, h: 16 * statusCount + 2 });
@@ -25,7 +25,6 @@ export function createLabelSpace() {
     reserve(rect) {
       taken.push(rect);
     },
-    /** Take the first free candidate (each {x, y, w, h}); if none is free, the least covered. */
     place(candidates) {
       let best = null;
       let bestCost = Infinity;
@@ -41,7 +40,6 @@ export function createLabelSpace() {
   };
 }
 
-/** Candidate spots for a w-by-h label belonging to the unit at (cx, cy): above, beside, then further out. */
 export function spotsAround(cx, cy, w, h) {
   return [
     { x: cx - w / 2 - 4, y: cy - 78 - h, w, h },
@@ -56,7 +54,6 @@ export function spotsAround(cx, cy, w, h) {
   ];
 }
 
-/** A thin line from a label that moved away from its unit back to the unit. */
 export function drawLeader(ctx, rect, cx, cy, color) {
   const lx = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
   const ly = Math.max(rect.y, Math.min(cy, rect.y + rect.h));

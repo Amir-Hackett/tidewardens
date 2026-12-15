@@ -7,7 +7,6 @@ import { hasStatus, STATUS } from './status-effects.js';
 export const BASE_HIT_MELEE = 90;
 export const BASE_HIT_RANGED = 80;
 
-/** Is `target` flanked against `attacker`: another of the attacker's side stands next to it? */
 export function isFlanked(battle, attacker, target, from = attacker) {
   return battle.units.some(
     (u) => u.hp > 0 && u.side === attacker.side && u !== attacker && manhattan(u, target) === 1 && !(u.x === from.x && u.y === from.y),
@@ -39,7 +38,6 @@ export function hitChance(battle, attacker, target, from = attacker, options = {
   return { chance: Math.max(5, Math.min(100, total)), base, modifiers, ranged };
 }
 
-/** The words a miss is reported in: the worst modifier against the shot, or plain bad luck. */
 export function missReason(hit) {
   const worst = hit.modifiers.filter((m) => m.value < 0).sort((a, b) => a.value - b.value)[0];
   if (worst) return `Missed: ${worst.label} (${worst.value}%)`;

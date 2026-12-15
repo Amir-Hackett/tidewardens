@@ -34,7 +34,6 @@ export function neighbours(x, y) {
   return out;
 }
 
-/** Grid distance for movement and range: steps along rows and columns. */
 export function manhattan(a, b) {
   return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }

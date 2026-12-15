@@ -24,7 +24,6 @@ export const COLORS = {
   flood: 'rgba(38, 128, 214, 0.62)',
 };
 
-/** Daylight marsh: every terrain its own clear hue, bright enough to read when shrunk. */
 export const TERRAIN_COLORS = {
   meadow: ['#8fcf63', '#97d66b'],
   rise: ['#c3e07a', '#cbe684'],

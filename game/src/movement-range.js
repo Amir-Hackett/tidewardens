@@ -7,7 +7,6 @@ export function unitAt(battle, x, y) {
   return battle.units.find((u) => u.hp > 0 && u.x === x && u.y === y) ?? null;
 }
 
-/** Map of tileKey -> {x, y, cost, from} for every tile `unit` can end its move on. */
 export function reachableTiles(battle, unit, budget = effectiveMove(unit)) {
   const best = new Map();
   const start = tileKey(unit.x, unit.y);
@@ -42,7 +41,6 @@ export function reachableTiles(battle, unit, budget = effectiveMove(unit)) {
   return ends;
 }
 
-/** The tiles from the unit's tile to `key`, start first, as found by reachableTiles. */
 export function pathTo(reachable, key) {
   const all = reachable.searched ?? reachable;
   const path = [];
@@ -56,7 +54,6 @@ export function pathTo(reachable, key) {
   return path;
 }
 
-/** Steps a unit needs to reach each tile with no move limit: the enemy's sense of distance. */
 export function travelCosts(battle, unit) {
   const all = reachableTiles(battle, unit, GRID_COLS * GRID_ROWS * 3);
   return all;

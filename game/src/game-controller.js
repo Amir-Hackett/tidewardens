@@ -4,7 +4,7 @@ import { createCampaign, battleSeedFor, chooseReward, finishMission, retryMissio
 import { attackWith, createBattle, moveUnit, recordEvents, undoMove, unitById, waitUnit } from './battle-state.js';
 import { beginPhase, courtActingOrder, endCourtPhase, readyWardens } from './turn-order.js';
 import { performEnemyTurn } from './enemy-ai.js';
-import { abilityOf, canUseAbility, previewAbility, useAbility } from './abilities.js';
+import { abilityCooldown, abilityOf, canUseAbility, previewAbility, useAbility } from './abilities.js';
 import { reachableTiles, unitAt } from './movement-range.js';
 import { canStrike, threatTiles } from './attack-range.js';
 import { previewAttack } from './damage-preview.js';
@@ -26,6 +26,7 @@ export function createGameController(seed, presenter) {
     lastResult: null,
     reach: null,
     threat: null,
+    slot: 0,
   };
 
   function say(text, tone = 'info') {
@@ -83,7 +84,6 @@ export function createGameController(seed, presenter) {
   function checkEnd() {
     const b = game.battle;
     if (!b.outcome) return false;
-    // Let the last blow land on screen before the result screen comes up.
     game.queue.push({ wait: 1.1, run: () => [] });
     game.queue.push({
       wait: 0.9,
@@ -96,7 +96,6 @@ export function createGameController(seed, presenter) {
     return true;
   }
 
-  /** Queue the whole Silt Court phase: one beat per foe, then the new round. */
   function runCourtPhase() {
     const b = game.battle;
     game.selectedId = null;
@@ -140,7 +139,7 @@ export function createGameController(seed, presenter) {
     const there = unitAt(b, t.x, t.y);
     if (unit && game.mode === 'ability') return abilityAt(t);
     if (there && there.side === 'wardens') {
-      if (unit && unit.ability === 'tidecall' && there !== unit && game.mode === 'ability') return abilityAt(t);
+      if (unit && abilityOf(unit, game.slot)?.target === 'ally' && there !== unit && game.mode === 'ability') return abilityAt(t);
       select(there);
       return;
     }
@@ -176,12 +175,12 @@ export function createGameController(seed, presenter) {
   function abilityAt(t) {
     const unit = selected();
     if (!unit) return;
-    const check = canUseAbility(game.battle, unit, t);
+    const check = canUseAbility(game.battle, unit, t, game.slot);
     if (!check.ok) {
-      say(`${abilityOf(unit).name}: ${check.reason}.`, 'warn');
+      say(`${abilityOf(unit, game.slot)?.name ?? 'Ability'}: ${check.reason}.`, 'warn');
       return;
     }
-    const events = recordEvents(game.battle, useAbility(game.battle, unit, t));
+    const events = recordEvents(game.battle, useAbility(game.battle, unit, t, game.slot));
     game.mode = 'move';
     afterAction(events);
   }
@@ -246,16 +245,24 @@ export function createGameController(seed, presenter) {
         attackAt(tileFrom(arg));
         return true;
       case 'ability':
-        if (arg) abilityAt(tileFrom(arg));
-        else if (unit && abilityOf(unit)) {
-          if (unit.cooldown > 0) say(`${abilityOf(unit).name} is recharging: ${unit.cooldown} more turn${unit.cooldown > 1 ? 's' : ''}.`, 'warn');
+      case 'ability2': {
+        const slot = name === 'ability2' ? 1 : 0;
+        if (arg) {
+          game.slot = slot;
+          abilityAt(tileFrom(arg));
+        } else if (unit && abilityOf(unit, slot)) {
+          const ability = abilityOf(unit, slot);
+          const wait = abilityCooldown(unit, slot);
+          if (wait > 0) say(`${ability.name} is recharging: ${wait} more turn${wait > 1 ? 's' : ''}.`, 'warn');
           else if (unit.acted) say(`${unit.name} has already acted.`, 'warn');
           else {
-            game.mode = game.mode === 'ability' ? 'move' : 'ability';
-            if (game.mode === 'ability') say(`${abilityOf(unit).name}: ${abilityOf(unit).about}`, 'info');
+            game.mode = game.mode === 'ability' && game.slot === slot ? 'move' : 'ability';
+            game.slot = slot;
+            if (game.mode === 'ability') say(`${ability.name}: ${ability.about}`, 'info');
           }
         }
         return true;
+      }
       case 'cancel':
         if (game.mode === 'ability') game.mode = 'move';
         else select(null);
@@ -280,7 +287,6 @@ export function createGameController(seed, presenter) {
         endTurn(false);
         return true;
       case 'auto': {
-        // The autopilot's whole phase: each ready warden's planned commands, then end turn.
         for (const w of wardenActingOrder(game.battle)) {
           if (game.battle.outcome) break;
           for (const step of planWardenTurn(game.battle, w)) command(step);
@@ -297,7 +303,6 @@ export function createGameController(seed, presenter) {
     }
   }
 
-  /** Advance timed beats by `dt` seconds (all at once in instant mode). */
   function update(dt) {
     if (game.notice) game.notice.age += dt;
     if (game.wait > 0) game.wait = Math.max(0, game.wait - (game.instant ? Infinity : dt));
@@ -309,16 +314,15 @@ export function createGameController(seed, presenter) {
     if (game.battle && game.battle.outcome && game.queue.length === 0 && game.wait === 0 && game.campaign.status === 'battle') checkEnd();
   }
 
-  /** What the cursor would do on the hovered tile: an attack or ability preview, or a refusal. */
   function hoverPreview() {
     const unit = selected();
     const t = game.hover;
     if (!unit || !t || !game.battle || game.battle.phase !== 'wardens') return null;
     const target = unitAt(game.battle, t.x, t.y);
     if (game.mode === 'ability') {
-      const check = canUseAbility(game.battle, unit, t);
+      const check = canUseAbility(game.battle, unit, t, game.slot);
       if (!check.ok) return { refused: check.reason, x: t.x, y: t.y, ability: true };
-      return { ...previewAbility(game.battle, unit, t), x: t.x, y: t.y, ability: abilityOf(unit).name };
+      return { ...previewAbility(game.battle, unit, t, game.slot), x: t.x, y: t.y, ability: abilityOf(unit, game.slot).name };
     }
     if (!target || target.side === unit.side || unit.acted) return null;
     const strike = canStrike(game.battle, unit, unit, target);

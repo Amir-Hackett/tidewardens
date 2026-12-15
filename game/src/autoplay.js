@@ -1,19 +1,49 @@
 // A warden autopilot using the player's own commands, for the screenshot scenes and play-tests.
 import { manhattan } from './grid.js';
 import { reachableTiles, unitAt } from './movement-range.js';
-import { canUseAbility, connectedTar, tarCross } from './abilities.js';
+import { canUseAbility, connectedTar, inWater, tarCross } from './abilities.js';
 import { hasStatus } from './status-effects.js';
 import { planEnemyTurn } from './enemy-ai.js';
 import { simulatePush } from './abilities.js';
 import { terrainAt } from './terrain.js';
 
-/** The ability use worth taking for `unit` from where it stands, as {x, y}, or null. */
 export function chooseAbilityTarget(battle, unit) {
-  if (unit.cooldown > 0 || unit.acted) return null;
+  if (unit.acted) return null;
+  for (const slot of [0, 1]) {
+    const t = chooseFor(battle, unit, slot);
+    if (t) return { x: t.x, y: t.y, slot };
+  }
+  return null;
+}
+
+function chooseFor(battle, unit, slot) {
   const foes = battle.units.filter((u) => u.hp > 0 && u.side !== unit.side);
   const allies = battle.units.filter((u) => u.hp > 0 && u.side === unit.side);
-  const ok = (t) => canUseAbility(battle, unit, t).ok;
-  switch (unit.ability) {
+  const ok = (t) => canUseAbility(battle, unit, t, slot).ok;
+  const weakest = (list) => list.filter(ok).sort((a, b) => a.hp - b.hp)[0] ?? null;
+  switch (slot ? unit.ability2 : unit.ability) {
+    case 'haul':
+      return foes.find((f) => {
+        if (!ok(f)) return false;
+        const pull = simulatePush(battle, unit, f, true);
+        return pull.words.startsWith('COMBO');
+      }) ?? null;
+    case 'searing-lamp':
+      return weakest(foes.filter((f) => hasStatus(f, 'tarred') && !hasStatus(f, 'burning')));
+    case 'riptide-bolt':
+    case 'sludge-bomb':
+      return weakest(foes.filter((f) => inWater(battle, f)));
+    case 'firebreak': {
+      for (const f of foes) {
+        if (!ok(f)) continue;
+        const cross = tarCross(battle, f);
+        const caught = cross.filter((t) => foes.some((g) => g.x === t.x && g.y === t.y)).length;
+        if (caught >= 2 && !cross.some((t) => allies.some((a) => a.x === t.x && a.y === t.y))) return f;
+      }
+      return null;
+    }
+    case 'wellspring':
+      return allies.filter((a) => a.hp <= a.maxHp * 0.6 && ok(a)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] ?? null;
     case 'flare': {
       const shooters = allies.filter((a) => a !== unit && !a.acted).length;
       if (shooters === 0) return null;
@@ -50,14 +80,13 @@ export function chooseAbilityTarget(battle, unit) {
 export function planWardenTurn(battle, unit) {
   const commands = [`select:${unit.id}`];
   const now = chooseAbilityTarget(battle, unit);
-  if (now) return [...commands, `ability:${now.x},${now.y}`];
+  if (now) return [...commands, `${now.slot ? 'ability2' : 'ability'}:${now.x},${now.y}`];
   const plan = planEnemyTurn(battle, unit);
   if (plan.to.x !== unit.x || plan.to.y !== unit.y) commands.push(`move:${plan.to.x},${plan.to.y}`);
   commands.push(plan.strike ? `attack:${plan.strike.target.x},${plan.strike.target.y}` : 'wait');
   return commands;
 }
 
-/** Order the wardens act in: supports that set up combos first, then the rest. */
 export function wardenActingOrder(battle) {
   const rank = { lamplighter: 0, tarwright: 1, bulwark: 2, arbalest: 3, kindler: 4, mender: 5 };
   return battle.units

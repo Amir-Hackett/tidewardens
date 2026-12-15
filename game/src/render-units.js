@@ -319,7 +319,6 @@ function sideColors(unit) {
     : { body: COLORS.court, dark: COLORS.courtDark, trim: COLORS.courtTrim };
 }
 
-/** The side's base: a round gold-rimmed disc for wardens, a spiked diamond for the Court. */
 function drawBase(ctx, side, cx, cy, big) {
   const c = side === 'wardens' ? { dark: COLORS.wardenDark, trim: COLORS.wardenTrim } : { dark: COLORS.courtDark, trim: COLORS.court };
   ctx.fillStyle = c.dark;
@@ -345,7 +344,6 @@ const BAKE_H = 80;
 const BAKE_FOOT = 64;
 const baked = new Map();
 
-/** One figure drawn at bake size with a crisp dark outline, cached per class and side. */
 function bakedFigure(unit) {
   const def = classOf(unit);
   const key = `${def.shape}|${unit.side}`;
@@ -373,13 +371,11 @@ function bakedFigure(unit) {
   return out;
 }
 
-/** Draw one unit's figure at screen point (cx, cy), the centre of its base. */
 export function drawUnitFigure(ctx, unit, cx, cy, scale = 1) {
   const img = bakedFigure(unit);
   ctx.drawImage(img, cx - (BAKE_W / 2) * scale, cy - BAKE_FOOT * scale, BAKE_W * scale, BAKE_H * scale);
 }
 
-/** The scale units are drawn at on the board: the figure fills most of its tile. */
 export const BOARD_FIGURE_SCALE = 1.3;
 
 function drawHealthBar(ctx, unit, cx, top) {
@@ -400,7 +396,6 @@ function drawHealthBar(ctx, unit, cx, top) {
   ctx.fillText(String(unit.hp), x + w + 12, top + 3);
 }
 
-/** A column of round status pips beside the figure, each with its initial. */
 function drawStatusPips(ctx, unit, cx, cy) {
   let y = cy - 40;
   for (const s of unit.statuses) {
@@ -453,7 +448,7 @@ export function drawUnits(ctx, battle, motion, selectedId, time, space) {
     }
     drawUnitFigure(ctx, u, cx, cy, BOARD_FIGURE_SCALE);
     if (u.hp > 0) {
-      if (space) for (const r of unitRects(cx, cy, u.statuses.length)) space.reserve(r);
+      if (space) for (const r of unitRects(cx, cy, u.statuses.length, !!classOf(u).boss)) space.reserve(r);
       drawHealthBar(ctx, u, cx, cy - 72);
       if (u.statuses.length) drawStatusPips(ctx, u, cx, cy);
     }

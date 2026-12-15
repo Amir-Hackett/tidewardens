@@ -14,7 +14,6 @@ export function hasStatus(unit, id) {
   return unit.statuses.some((s) => s.id === id);
 }
 
-/** Put a status on a unit, refreshing its duration when it is already there. */
 export function applyStatus(unit, id, turns = STATUS[id].turns) {
   const existing = unit.statuses.find((s) => s.id === id);
   if (existing) existing.turns = Math.max(existing.turns, turns);

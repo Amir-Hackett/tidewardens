@@ -10,7 +10,6 @@ function shade(hex, amount) {
   return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
 }
 
-/** A small seeded jitter per tile so decorations do not repeat in lockstep. */
 function jitter(x, y, i) {
   const v = Math.sin(x * 12.9898 + y * 78.233 + i * 37.719) * 43758.5453;
   return v - Math.floor(v);
@@ -187,7 +186,6 @@ function drawFlame(ctx, cx, cy, s, t) {
   ctx.fill();
 }
 
-/** Paint every tile, back row first, then the flood, tar and fire over them. */
 export function drawBoard(ctx, battle, time) {
   const f = tideForecast(battle);
   const floodsNext = battle.tideLevel === 0 && f.roundsLeft === 1;

@@ -8,7 +8,6 @@ export const BOARD = { x: 22, y: 122, width: GRID_COLS * TILE, height: GRID_ROWS
 export const TOP_BAR = { x: 0, y: 0, width: 1280, height: 96 };
 export const SIDE_PANEL = { x: 884, y: 104, width: 384, height: 604 };
 
-/** Top-left corner of a tile's top face on screen, lifted by its height. */
 export function tileToScreen(x, y, height = 0) {
   return { x: BOARD.x + x * TILE, y: BOARD.y + y * TILE - height * HEIGHT_STEP };
 }
@@ -19,7 +18,6 @@ export function tileCentre(x, y, height = 0) {
   return { x: p.x + TILE / 2, y: p.y + TILE / 2 };
 }
 
-/** The tile under a screen point, testing raised faces from the front row back. */
 export function screenToTile(px, py, heightAt) {
   for (let y = GRID_ROWS - 1; y >= 0; y -= 1) {
     for (let x = 0; x < GRID_COLS; x += 1) {

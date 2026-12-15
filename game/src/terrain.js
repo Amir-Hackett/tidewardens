@@ -16,7 +16,6 @@ export const TERRAIN = {
   b: { id: 'beacon', name: 'Beacon', height: 1, cost: 1, cover: 0, beacon: true },
 };
 
-/** The tide clock: it turns every TIDE_PERIOD rounds, low then high, unless a mission pins it. */
 export const TIDE_PERIOD = 3;
 
 export function terrainAt(battle, x, y) {
@@ -32,14 +31,12 @@ export function tideIsHigh(battle) {
   return battle.tideLevel > 0;
 }
 
-/** Low ground under the high tide: shallows rules apply, fire and tar wash out. */
 export function isFlooded(battle, x, y) {
   const t = terrainAt(battle, x, y);
   if (t.water) return false;
   return t.wet === true || (t.height === 0 && tideIsHigh(battle));
 }
 
-/** What a step onto this tile costs, or Infinity where no unit may stand. */
 export function moveCost(battle, x, y) {
   const t = terrainAt(battle, x, y);
   if (!Number.isFinite(t.cost)) return Infinity;
@@ -58,14 +55,12 @@ export function coverAt(battle, x, y) {
   return { value: t.cover, name: t.name };
 }
 
-/** Rounds until the tide next turns, and which way, for the HUD's tide gauge. */
 export function tideForecast(battle) {
   if (battle.tidePinned) return { roundsLeft: Infinity, next: battle.tideLevel > 0 ? 'high' : 'low' };
   const into = (battle.round - 1) % TIDE_PERIOD;
   return { roundsLeft: TIDE_PERIOD - into, next: battle.tideLevel > 0 ? 'low' : 'high' };
 }
 
-/** Advance the tide at the start of a round. Returns true when it turned. */
 export function advanceTide(battle) {
   if (battle.tidePinned) return false;
   if (battle.round > 1 && (battle.round - 1) % TIDE_PERIOD === 0) {

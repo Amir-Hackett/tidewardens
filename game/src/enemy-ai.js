@@ -11,7 +11,6 @@ import { beaconTile } from './missions.js';
 import { pathTo } from './movement-range.js';
 import { tideIsHigh } from './terrain.js';
 
-/** Travel cost from every tile to the nearest of `goals`, through terrain (units ignored). */
 export function distanceField(battle, goals) {
   const dist = new Map();
   const open = [];
@@ -36,7 +35,6 @@ export function distanceField(battle, goals) {
   return dist;
 }
 
-/** The best strike `unit` would have from `from`: {target, preview, value} or null. */
 function bestStrikeFrom(battle, unit, from, temperament, focus = null) {
   let best = null;
   for (const target of battle.units) {
@@ -52,7 +50,6 @@ function bestStrikeFrom(battle, unit, from, temperament, focus = null) {
   return best;
 }
 
-/** Choose where `unit` moves and whom it strikes this turn (only `focus`, when given). */
 export function planEnemyTurn(battle, unit, focus = null) {
   const temperament = classOf(unit).ai;
   const reach = reachableTiles(battle, unit);
@@ -77,14 +74,12 @@ export function planEnemyTurn(battle, unit, focus = null) {
     if (terrainAt(battle, tile.x, tile.y).hazard) score -= 4;
     if (battle.fire.has(tileKey(tile.x, tile.y))) score -= 5;
     if (beacon && tile.x === beacon.x && tile.y === beacon.y) score += 12;
-    // A tiny, seeded nudge so two equal tiles do not always resolve the same way.
     score += ((tile.x * 7 + tile.y * 13 + battle.seed) % 10) * 0.01;
     if (!plan || score > plan.score) plan = { tile, strike, score };
   }
   return { unit, to: plan.tile, path: pathTo(reach, tileKey(plan.tile.x, plan.tile.y)), strike: plan.strike };
 }
 
-/** The Abbot's bell: 4 damage to every warden within 2 tiles, and the tide is pinned high. */
 function tollBell(battle, abbot, events) {
   battle.bellRung += 1;
   battle.tideLevel = 1;
@@ -97,7 +92,6 @@ function tollBell(battle, abbot, events) {
   events.push({ type: 'log', text: 'The Abbot tolls the Deep Bell: the tide is held high!', tone: 'court' });
 }
 
-/** Every third round the Abbot calls a Mireling up from the flood beside it. */
 function summonMireling(battle, abbot, events) {
   const spot = tilesWithin(abbot, 2).find((t) => isPassable(battle, t.x, t.y) && !unitAt(battle, t.x, t.y) && !terrainAt(battle, t.x, t.y).hazard);
   if (!spot) return;
@@ -109,7 +103,6 @@ function summonMireling(battle, abbot, events) {
   events.push({ type: 'log', text: 'A Mireling claws up out of the flood.', tone: 'court' });
 }
 
-/** Would the Abbot toll its bell now: two wardens near it, or one while the tide is low? */
 export function bellWouldToll(battle, abbot) {
   const near = battle.units.filter((u) => u.side === SIDE_WARDENS && u.hp > 0 && manhattan(u, abbot) <= 2).length;
   return near >= 2 || (near >= 1 && !tideIsHigh(battle));

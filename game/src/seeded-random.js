@@ -1,7 +1,6 @@
 // Seeded random numbers for battles: the same seed gives the same map dressing, enemy picks and
 // hit rolls, so a replayed command list always reaches the same board.
 
-/** A generator of floats in [0, 1) from a 32-bit seed (a small xorshift-multiply mix). */
 export function createSeededRandom(seed) {
   let state = (seed >>> 0) || 0x9e3779b9;
   function next() {
@@ -27,7 +26,6 @@ export function createSeededRandom(seed) {
   };
 }
 
-/** Mix a campaign seed with a mission number so every mission rolls its own sequence. */
 export function missionSeed(seed, missionIndex) {
   return (Math.imul(seed ^ 0x5bd1e995, 2654435761) + missionIndex * 40503) >>> 0;
 }

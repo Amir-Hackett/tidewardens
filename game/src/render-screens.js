@@ -14,7 +14,6 @@ function text(ctx, value, x, y, size, color, weight = 700, align = 'center') {
   ctx.fillText(value, x, y);
 }
 
-/** The campaign track: four mission nodes on a winding causeway, done, current and ahead. */
 export function drawCampaignTrack(ctx, campaign, x, y, w) {
   const step = w / (MISSIONS.length - 1);
   ctx.strokeStyle = '#3d5a66';
@@ -66,7 +65,6 @@ function dim(ctx) {
   ctx.fillRect(0, 0, SCREEN.width, SCREEN.height);
 }
 
-/** Mission won: statistics, the track ahead and the reward choice (keys 1 and 2, or click). */
 export function drawRewardScreen(ctx, campaign, result) {
   dim(ctx);
   const m = MISSIONS[result.missionIndex];

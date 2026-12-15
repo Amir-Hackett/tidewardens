@@ -6,32 +6,32 @@ export const SIDE_COURT = 'court';
 export const WARDEN_CLASSES = {
   bulwark: {
     name: 'Bulwark', role: 'Shield-bearer', shape: 'tower-shield',
-    hp: 20, move: 3, minRange: 1, maxRange: 1, attack: 5, armor: 2, ability: 'shove',
+    hp: 20, move: 3, minRange: 1, maxRange: 1, attack: 5, armor: 2, ability: 'shove', ability2: 'haul',
     blurb: 'Holds the line. Shoves foes into walls, water and brambles.',
   },
   lamplighter: {
     name: 'Lamplighter', role: 'Spotter', shape: 'lantern-pole',
-    hp: 13, move: 4, minRange: 1, maxRange: 3, attack: 4, armor: 0, ability: 'flare',
+    hp: 13, move: 4, minRange: 1, maxRange: 3, attack: 4, armor: 0, ability: 'flare', ability2: 'searing-lamp',
     blurb: 'Flares mark a foe: every warden hits it harder and surer.',
   },
   arbalest: {
     name: 'Arbalest', role: 'Marksman', shape: 'crossbow',
-    hp: 12, move: 3, minRange: 2, maxRange: 5, attack: 6, armor: 0, ability: 'pinning-bolt',
+    hp: 12, move: 3, minRange: 2, maxRange: 5, attack: 6, armor: 0, ability: 'pinning-bolt', ability2: 'riptide-bolt',
     blurb: 'Long range. Pinning Bolt ignores cover and punishes marked foes.',
   },
   kindler: {
     name: 'Kindler', role: 'Firecaller', shape: 'flame-hood',
-    hp: 12, move: 3, minRange: 2, maxRange: 4, attack: 5, armor: 0, ability: 'ignite',
+    hp: 12, move: 3, minRange: 2, maxRange: 4, attack: 5, armor: 0, ability: 'ignite', ability2: 'firebreak',
     blurb: 'Ignite sets a foe burning and turns any tar into a fire field.',
   },
   tarwright: {
     name: 'Tarwright', role: 'Trapper', shape: 'tar-cauldron',
-    hp: 15, move: 3, minRange: 1, maxRange: 2, attack: 4, armor: 1, ability: 'tar-pot',
+    hp: 15, move: 3, minRange: 1, maxRange: 2, attack: 4, armor: 1, ability: 'tar-pot', ability2: 'sludge-bomb',
     blurb: 'Tar Pot slows a cross of tiles, ready for the Kindler to light.',
   },
   mender: {
     name: 'Mender', role: 'Healer', shape: 'ring-staff',
-    hp: 13, move: 4, minRange: 1, maxRange: 2, attack: 3, armor: 0, ability: 'tidecall',
+    hp: 13, move: 4, minRange: 1, maxRange: 2, attack: 3, armor: 0, ability: 'tidecall', ability2: 'wellspring',
     blurb: 'Tidecall heals an ally and washes off burning, poison and tar.',
   },
 };
@@ -80,7 +80,6 @@ export function classOf(unit) {
 
 let nextUnitId = 1;
 
-/** A fresh unit of `classId` for `side` at (x, y), with any campaign upgrades folded in. */
 export function createUnit(side, classId, x, y, upgrades = {}) {
   const def = side === SIDE_WARDENS ? WARDEN_CLASSES[classId] : COURT_CLASSES[classId];
   const hp = def.hp + (upgrades.hp ?? 0);
@@ -99,7 +98,9 @@ export function createUnit(side, classId, x, y, upgrades = {}) {
     attack: def.attack + (upgrades.attack ?? 0),
     armor: def.armor,
     ability: def.ability ?? null,
+    ability2: def.ability2 ?? null,
     cooldown: 0,
+    cooldown2: 0,
     statuses: [],
     moved: false,
     acted: false,

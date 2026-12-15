@@ -8,7 +8,7 @@ import { intentOf } from './enemy-intents.js';
 import { tideForecast, terrainAt, isFlooded } from './terrain.js';
 import { objectiveProgress, MISSIONS } from './missions.js';
 import { classOf } from './unit-classes.js';
-import { abilityOf } from './abilities.js';
+import { abilityCooldown, abilityOf } from './abilities.js';
 import { STATUS } from './status-effects.js';
 
 function text(ctx, value, x, y, size, color, weight = 600, align = 'left') {
@@ -27,7 +27,6 @@ function panelBox(ctx, x, y, w, h, edge = COLORS.panelEdge) {
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
 
-/** The tide gauge: a wave filled to the tide's level and the forecast in words. */
 function drawTideGauge(ctx, battle, x, y) {
   const high = battle.tideLevel > 0;
   const f = tideForecast(battle);
@@ -48,7 +47,6 @@ function drawTideGauge(ctx, battle, x, y) {
   text(ctx, words, x + 27, y + 15, 12, '#ffffff', 800);
 }
 
-/** The top bar: round, phase and tide on the left, the portrait turn order on the right. */
 export function drawTurnOrderBar(ctx, game, activeId) {
   const battle = game.battle;
   ctx.fillStyle = '#0a1115';
@@ -141,7 +139,7 @@ function drawMissionBox(ctx, game, x, y, w) {
   }
 }
 
-function drawUnitCard(ctx, unit, x, y, w) {
+function drawUnitCard(ctx, game, unit, x, y, w) {
   panelBox(ctx, x, y, w, 132);
   if (!unit) {
     text(ctx, 'Select a warden', x + 14, y + 30, 18, '#ffffff', 700);
@@ -150,26 +148,41 @@ function drawUnitCard(ctx, unit, x, y, w) {
   }
   const def = classOf(unit);
   ctx.fillStyle = unit.side === 'wardens' ? '#123645' : '#3a1520';
-  ctx.fillRect(x + 10, y + 10, 74, 86);
-  drawUnitFigure(ctx, unit, x + 47, y + 86, 1.2);
+  ctx.fillRect(x + 10, y + 10, 74, unit.ability ? 76 : 86);
+  drawUnitFigure(ctx, unit, x + 47, y + (unit.ability ? 78 : 86), 1.1);
   text(ctx, unit.name, x + 96, y + 30, 20, '#ffffff', 800);
   text(ctx, unit.name === def.name ? `Silt Court · ${def.role}` : `${def.name} · ${def.role}`, x + 96, y + 50, 14, unit.side === 'wardens' ? '#9fe0ff' : '#ffb3bd', 700);
   hpBar(ctx, x + 96, y + 58, w - 150, unit);
   text(ctx, `${unit.hp}/${unit.maxHp}`, x + w - 12, y + 69, 14, '#ffffff', 800, 'right');
   const range = unit.minRange === unit.maxRange ? `${unit.maxRange}` : `${unit.minRange}-${unit.maxRange}`;
   text(ctx, `MOVE ${unit.move}   RANGE ${range}   ATK ${unit.attack}   ARM ${unit.armor}`, x + 96, y + 90, 13, '#dfe8ea', 700);
-  let sx = x + 10;
-  for (const s of unit.statuses) {
+  let sx = x + w - 10;
+  for (const s of unit.statuses.slice(0, 2)) {
+    sx -= 66;
     ctx.fillStyle = STATUS[s.id].color;
-    ctx.fillRect(sx, y + 102, 74, 18);
-    text(ctx, `${STATUS[s.id].name} ${s.turns}`, sx + 37, y + 115, 11, '#10161a', 800, 'center');
-    sx += 78;
+    ctx.fillRect(sx, y + 8, 62, 16);
+    text(ctx, `${STATUS[s.id].name} ${s.turns}`, sx + 31, y + 20, 10, '#10161a', 800, 'center');
   }
-  const ability = abilityOf(unit);
-  if (ability && unit.statuses.length < 2) {
-    const ready = unit.cooldown === 0;
-    text(ctx, `[Q] ${ability.name}: ${ready ? 'ready' : `${unit.cooldown} turn${unit.cooldown > 1 ? 's' : ''}`}`, x + w - 12, y + 116, 14, ready ? COLORS.gold : COLORS.muted, 800, 'right');
-  }
+  [0, 1].forEach((slot) => drawAbilityRow(ctx, game, unit, slot, x + 10, y + 94 + slot * 19, w - 20));
+}
+
+function drawAbilityRow(ctx, game, unit, slot, x, y, w) {
+  const ability = abilityOf(unit, slot);
+  if (!ability) return;
+  const wait = abilityCooldown(unit, slot);
+  const ready = wait === 0 && !unit.acted;
+  const aimed = game && game.mode === 'ability' && game.slot === slot && game.selectedId === unit.id;
+  ctx.fillStyle = aimed ? 'rgba(255, 207, 90, 0.22)' : 'rgba(255, 255, 255, 0.05)';
+  ctx.fillRect(x, y, w, 17);
+  ctx.fillStyle = ready ? COLORS.gold : '#4a5a60';
+  ctx.fillRect(x, y, 20, 17);
+  text(ctx, ability.key, x + 10, y + 13, 12, '#1b1405', 900, 'center');
+  text(ctx, ability.name, x + 26, y + 13, 12, ready ? '#ffffff' : COLORS.muted, 800);
+  ctx.font = font(12, 800);
+  const ex = x + 32 + ctx.measureText(ability.name).width;
+  const state = wait > 0 ? `${wait} turn${wait > 1 ? 's' : ''}` : unit.acted ? 'used' : 'ready';
+  text(ctx, state, x + w - 4, y + 13, 11, ready ? COLORS.gold : COLORS.muted, 800, 'right');
+  text(ctx, fitText(ctx, ability.short, x + w - 52 - ex, 11, 600), ex, y + 13, 11, '#b9c8cc', 600);
 }
 
 function drawPreview(ctx, game, preview, x, y, w) {
@@ -237,7 +250,6 @@ function drawPreview(ctx, game, preview, x, y, w) {
   drawComboLine(ctx, preview, x, y, w);
 }
 
-/** The forecast's COMBO line: a gold bar naming the combo the previewed action completes. */
 function drawComboLine(ctx, preview, x, y, w) {
   if (preview.combo) {
     const combo = preview.combo.startsWith('COMBO');
@@ -250,7 +262,6 @@ function drawComboLine(ctx, preview, x, y, w) {
   }
 }
 
-/** In the wardens' phase: what every foe will do next, in acting order. */
 function drawIntents(ctx, battle, x, y, w, h) {
   panelBox(ctx, x, y, w, h, '#8a3a3a');
   text(ctx, 'NEXT, THE SILT COURT WILL…', x + 14, y + 20, 12, '#ffb3bd', 800);
@@ -292,7 +303,7 @@ function drawLog(ctx, game, x, y, w, h) {
 export function drawSidePanel(ctx, game, unit, preview) {
   const { x, y, width } = SIDE_PANEL;
   drawMissionBox(ctx, game, x, y, width);
-  drawUnitCard(ctx, unit, x, y + 140, width);
+  drawUnitCard(ctx, game, unit, x, y + 140, width);
   drawPreview(ctx, game, preview, x, y + 280, width);
   drawLog(ctx, game, x, y + 484, width, 120);
 }
@@ -305,7 +316,6 @@ const LEGEND = {
   'foe-strike': { label: 'foe can strike', edge: '#ff4a55' },
 };
 
-/** Key hints and the legend of the overlays on screen under the board, and the notice pill. */
 export function drawHints(ctx, game, legend = []) {
   const y = BOARD.y + BOARD.height;
   ctx.lineWidth = 2;
@@ -324,7 +334,7 @@ export function drawHints(ctx, game, legend = []) {
   }
   ctx.save();
   ctx.font = font(13, 700);
-  const keys = 'Click: select / move / attack   Q ability   U undo   W wait   Tab next unit   E end turn';
+  const keys = 'Click: select / move / attack   Q R abilities   U undo   W wait   Tab next   E end turn';
   const kx = BOARD.x + BOARD.width - ctx.measureText(keys).width;
   ctx.restore();
   text(ctx, keys, Math.max(lx + 6, kx), y + 14, 13, COLORS.muted, 700);

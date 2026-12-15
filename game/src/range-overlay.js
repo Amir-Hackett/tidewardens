@@ -8,7 +8,6 @@ import { canStrike, threatTiles } from './attack-range.js';
 import { tileKey } from './grid.js';
 import { abilityOf, canUseAbility } from './abilities.js';
 
-/** Outline the edge of a set of tiles: draw each side whose neighbour is outside the set. */
 function outlineRegion(ctx, battle, tiles, has, color, dash, width = 2.5) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
@@ -38,7 +37,6 @@ function tintTiles(ctx, battle, tiles, color) {
   }
 }
 
-/** Corner brackets around a tile: the mark of a foe that can be struck. */
 export function drawTargetBrackets(ctx, battle, x, y, color, strong) {
   const p = tileToScreen(x, y, tileHeight(battle, x, y));
   const s = strong ? 14 : 10;
@@ -75,7 +73,6 @@ function drawPathArrow(ctx, battle, path) {
   ctx.fill();
 }
 
-/** All overlays for the selected unit, its mode and the hovered tile; returns the legend keys drawn. */
 export function drawRangeOverlay(ctx, game, unit, preview) {
   const battle = game.battle;
   if (!unit || battle.phase !== 'wardens') return [];
@@ -87,7 +84,7 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
     shown.push('move');
   }
   if (game.mode === 'ability') {
-    const ability = abilityOf(unit);
+    const ability = abilityOf(unit, game.slot);
     const tiles = [];
     for (let y = 0; y < battle.map.length; y += 1) {
       for (let x = 0; x < battle.map[0].length; x += 1) {
@@ -98,7 +95,7 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
     const set = new Set(tiles.map((t) => `${t.x},${t.y}`));
     tintTiles(ctx, battle, tiles, 'rgba(255, 236, 150, 0.30)');
     outlineRegion(ctx, battle, tiles, (x, y) => set.has(`${x},${y}`), '#b07800', [], 3);
-    for (const u of battle.units) if (u.hp > 0 && canUseAbility(battle, unit, u).ok) drawTargetBrackets(ctx, battle, u.x, u.y, COLORS.ability, false);
+    for (const u of battle.units) if (u.hp > 0 && canUseAbility(battle, unit, u, game.slot).ok) drawTargetBrackets(ctx, battle, u.x, u.y, COLORS.ability, false);
     if (preview && preview.tiles) tintTiles(ctx, battle, preview.tiles, 'rgba(255, 170, 60, 0.38)');
     shown.push('ability');
     return shown;
@@ -153,7 +150,6 @@ export function drawPreviewTag(ctx, battle, preview, space) {
   ctx.fillText(label, x + w / 2, y + 11.5);
 }
 
-/** A hovered foe's danger zone (where it can walk, and strike from there) when no warden is selected. */
 export function drawFoeReach(ctx, battle, hover) {
   const foe = hover ? unitAt(battle, hover.x, hover.y) : null;
   if (!foe || foe.side !== 'court' || battle.phase !== 'wardens') return [];
@@ -168,7 +164,6 @@ export function drawFoeReach(ctx, battle, hover) {
   return ['foe', 'foe-strike'];
 }
 
-/** The hovered tile's outline, always drawn so the cursor's tile is clear. */
 export function drawHoverTile(ctx, battle, hover) {
   if (!hover) return;
   const p = tileToScreen(hover.x, hover.y, tileHeight(battle, hover.x, hover.y));

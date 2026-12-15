@@ -14,13 +14,11 @@ function intentFor(battle, foe) {
   return { kind: 'attack', targetId: target.id, badge: `${preview.damage} ▸ ${target.name}`, words: `hits ${target.name} for ${preview.damage} (${preview.chance}%)${summon}` };
 }
 
-/** Decide and store every living foe's intent (called as the wardens' phase begins). */
 export function planIntents(battle) {
   battle.intents = new Map();
   for (const foe of battle.units) if (foe.side === 'court' && foe.hp > 0) battle.intents.set(foe.id, intentFor(battle, foe));
 }
 
-/** A foe's intent as it stands now: a foe stunned since then loses its turn. */
 export function intentOf(battle, foe) {
   if (hasStatus(foe, 'stunned')) return { kind: 'stunned', badge: 'STUNNED', words: 'is stunned: loses its turn' };
   return battle.intents?.get(foe.id) ?? null;
@@ -28,7 +26,6 @@ export function intentOf(battle, foe) {
 
 const TONES = { attack: '#d4202c', bell: '#1f6fd1', move: '#6b5a7a', stunned: '#7a68c9' };
 
-/** The intent badges over the Silt Court, drawn above everything on the board. */
 export function drawIntentBadges(ctx, battle, pointOf, space) {
   if (battle.phase !== 'wardens') return;
   ctx.font = '800 12px "Avenir Next", "Segoe UI", system-ui, sans-serif';

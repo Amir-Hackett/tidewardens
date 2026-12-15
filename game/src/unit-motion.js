@@ -19,7 +19,6 @@ export function createUnitMotion() {
     reset() {
       tracks.clear();
     },
-    /** Start easing a unit along `path` (a list of tiles, start first). */
     walk(id, path, fast, instant) {
       const tr = track(id);
       tr.path = instant ? null : path;
@@ -57,7 +56,6 @@ export function createUnitMotion() {
         tr.appear = Math.max(0, tr.appear - dt);
       }
     },
-    /** {x, y} in fractional tiles plus shake (px), hop (px) and alpha for drawing `unit`. */
     positionOf(unit) {
       const tr = tracks.get(unit.id);
       let x = unit.x;

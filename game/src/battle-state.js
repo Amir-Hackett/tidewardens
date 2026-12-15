@@ -11,7 +11,6 @@ import { beginPhase } from './turn-order.js';
 
 const ENEMY_SWAPS = { mireling: ['mireling', 'mireling', 'bogshot'], bogshot: ['bogshot', 'bogshot', 'hexwife'], hexwife: ['hexwife', 'bogshot'] };
 
-/** A fresh battle for mission `missionIndex` with the campaign's roster and upgrades. */
 export function createBattle(missionIndex, roster, upgrades, seed) {
   resetUnitIds();
   const mission = MISSIONS[missionIndex];
@@ -49,7 +48,6 @@ export function createBattle(missionIndex, roster, upgrades, seed) {
   return battle;
 }
 
-/** A free standable tile at or next to `spot`, picked by the seed, so each seed deploys differently. */
 function jitterSpot(battle, spot, rng) {
   const options = [spot, { x: spot.x + 1, y: spot.y }, { x: spot.x - 1, y: spot.y }, { x: spot.x, y: spot.y + 1 }, { x: spot.x, y: spot.y - 1 }];
   for (let tries = 0; tries < 6; tries += 1) {
@@ -78,7 +76,6 @@ function settle(battle, events) {
   return events;
 }
 
-/** Move `unit` to (x, y) along its cheapest path. Returns events, or null when it cannot. */
 export function moveUnit(battle, unit, x, y) {
   if (unit.moved || unit.acted || unit.hp <= 0) return null;
   const reach = reachableTiles(battle, unit);
@@ -96,7 +93,6 @@ export function moveUnit(battle, unit, x, y) {
   return settle(battle, events);
 }
 
-/** Take back a move that has not been followed by an action (and hurt nobody). */
 export function undoMove(battle, unit) {
   if (!unit.moved || unit.acted || !unit.undo) return null;
   const from = { x: unit.x, y: unit.y };
@@ -108,7 +104,6 @@ export function undoMove(battle, unit) {
   return [{ type: 'move', unitId: unit.id, path: [from, { x: unit.x, y: unit.y }], fast: true }, { type: 'log', text: `${unit.name}'s move undone.` }];
 }
 
-/** Basic attack. Returns events, or {refused: reason} in words when the strike is not possible. */
 export function attackWith(battle, unit, target) {
   if (unit.acted) return { refused: `${unit.name} has already acted` };
   const strike = canStrike(battle, unit, unit, target);
@@ -128,7 +123,6 @@ export function waitUnit(battle, unit) {
   return [{ type: 'log', text: `${unit.name} holds position.` }];
 }
 
-/** Record events produced elsewhere (abilities, the enemy) and re-check the objective. */
 export function recordEvents(battle, events) {
   return settle(battle, events);
 }

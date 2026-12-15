@@ -17,7 +17,6 @@ export function courtActingOrder(battle) {
   return battle.units.filter((u) => u.side === SIDE_COURT && u.hp > 0).sort((a, b) => courtInitiative(b) - courtInitiative(a));
 }
 
-/** Start a phase for `side`. Returns the events the phase start caused (tide, burns, poison). */
 export function beginPhase(battle, side, first = false) {
   const events = [];
   battle.phase = side;
@@ -47,6 +46,7 @@ export function beginPhase(battle, side, first = false) {
   for (const unit of battle.units) {
     if (unit.side !== side || unit.hp <= 0) continue;
     if (unit.cooldown > 0) unit.cooldown -= 1;
+    if (unit.cooldown2 > 0) unit.cooldown2 -= 1;
     unit.moved = !!unit.skipTurn;
     unit.acted = !!unit.skipTurn;
     unit.undo = null;
@@ -58,7 +58,6 @@ export function beginPhase(battle, side, first = false) {
   return events;
 }
 
-/** The Silt Court's phase is over: a foe standing on the beacon takes it (hold missions). */
 export function endCourtPhase(battle) {
   const beacon = battle.mission.objective === 'hold' ? beaconTile(battle.mission) : null;
   if (beacon && battle.units.some((u) => u.side === SIDE_COURT && u.hp > 0 && u.x === beacon.x && u.y === beacon.y)) {

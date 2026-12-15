@@ -4,7 +4,7 @@ import { tileHeight } from './terrain.js';
 
 const KEYS = {
   KeyQ: 'ability', KeyU: 'undo', KeyW: 'wait', Tab: 'next', KeyE: 'end', Escape: 'cancel',
-  Digit1: 'reward:0', Digit2: 'reward:1', KeyR: 'retry', KeyN: 'restart', KeyA: null,
+  Digit1: 'reward:0', Digit2: 'reward:1', KeyR: 'ability2', KeyN: 'restart', KeyA: null,
 };
 
 export function attachInput(canvas, renderer, controller) {
@@ -39,6 +39,6 @@ export function attachInput(canvas, renderer, controller) {
     const name = KEYS[event.code];
     if (!name || event.repeat) return;
     event.preventDefault();
-    controller.command(name);
+    controller.command(name === 'ability2' && controller.game.campaign.status === 'defeat' ? 'retry' : name);
   });
 }

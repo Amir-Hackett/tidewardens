@@ -6,7 +6,6 @@ import { terrainAt } from './terrain.js';
 import { tileKey } from './grid.js';
 import { classOf } from './unit-classes.js';
 
-/** Take `amount` from `unit`, count it in the statistics and report the number and any death. */
 export function dealDamage(battle, unit, amount, label, color, events, sourceSide = null) {
   const dealt = Math.min(unit.hp, amount);
   unit.hp -= dealt;
@@ -20,7 +19,6 @@ export function dealDamage(battle, unit, amount, label, color, events, sourceSid
   }
 }
 
-/** Strike `target` with `attacker`, rolling against the same preview the player saw. */
 export function resolveAttack(battle, attacker, target, options = {}) {
   const events = [];
   const preview = previewAttack(battle, attacker, target, attacker, options);
@@ -47,7 +45,6 @@ export function resolveAttack(battle, attacker, target, options = {}) {
   return { events, landed, preview };
 }
 
-/** A unit has ended a move on its tile: brambles bite, fire catches, tar sticks. */
 export function enterTileEffects(battle, unit, events) {
   const t = terrainAt(battle, unit.x, unit.y);
   if (t.hazard && unit.hp > 0) {

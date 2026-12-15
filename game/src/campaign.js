@@ -25,7 +25,6 @@ export function battleSeedFor(campaign) {
   return missionSeed(campaign.seed + campaign.retries * 7919, campaign.missionIndex);
 }
 
-/** The two rewards offered after the current mission: a recruit and an upgrade. */
 export function rewardChoices(campaign) {
   const choices = [];
   const recruit = RECRUIT_ORDER.find((c) => !campaign.roster.includes(c));
@@ -40,7 +39,6 @@ export function rewardChoices(campaign) {
   return choices;
 }
 
-/** A mission has ended. Store its statistics and move the campaign on. */
 export function finishMission(campaign, battle) {
   const result = { missionIndex: campaign.missionIndex, outcome: battle.outcome, rounds: battle.round, stats: { ...battle.stats } };
   if (battle.outcome === 'won') {

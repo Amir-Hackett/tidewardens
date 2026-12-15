@@ -1,6 +1,7 @@
 // The range overlays, drawn so the board stays readable under them: the move range as a light
-// blue tint with a solid outline, the attack reach beyond it as a faint red tint with a dashed
-// outline, ability reach in dashed gold, target brackets on foes in reach, and the path arrow.
+// tint with one outline around the whole region, the attack reach as one thin red outline with
+// no fill, ability reach as a gold outline, target brackets only on tiles that hold a target,
+// the path arrow, and the hit tag set beside its target with a pointer.
 import { TILE, tileCentre, tileToScreen } from './layout.js';
 import { tileHeight } from './terrain.js';
 import { COLORS } from './palette.js';
@@ -10,9 +11,10 @@ import { tileKey } from './grid.js';
 import { abilityOf, canUseAbility } from './abilities.js';
 
 /** Outline the edge of a set of tiles: draw each side whose neighbour is outside the set. */
-function outlineRegion(ctx, battle, tiles, has, color, dash) {
+function outlineRegion(ctx, battle, tiles, has, color, dash, width = 2.5) {
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'square';
   ctx.setLineDash(dash);
   ctx.beginPath();
   for (const t of tiles) {
@@ -89,8 +91,8 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
       }
     }
     const set = new Set(tiles.map((t) => `${t.x},${t.y}`));
-    tintTiles(ctx, battle, tiles, 'rgba(255, 207, 90, 0.12)');
-    outlineRegion(ctx, battle, tiles, (x, y) => set.has(`${x},${y}`), COLORS.ability, [7, 5]);
+    tintTiles(ctx, battle, tiles, 'rgba(255, 236, 150, 0.30)');
+    outlineRegion(ctx, battle, tiles, (x, y) => set.has(`${x},${y}`), '#b07800', [], 3);
     for (const u of battle.units) if (u.hp > 0 && canUseAbility(battle, unit, u).ok) drawTargetBrackets(ctx, battle, u.x, u.y, COLORS.ability, false);
     if (preview && preview.tiles) tintTiles(ctx, battle, preview.tiles, 'rgba(255, 170, 60, 0.38)');
     return;
@@ -98,12 +100,14 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
   const reach = game.reach ? [...game.reach.values()] : [];
   const threat = game.threat ? [...game.threat].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; }) : [];
   const threatSet = game.threat ?? new Set();
-  tintTiles(ctx, battle, threat, 'rgba(255, 93, 93, 0.13)');
-  outlineRegion(ctx, battle, threat, (x, y) => threatSet.has(`${x},${y}`), 'rgba(255, 93, 93, 0.85)', [6, 4]);
+  const walkSet = new Set(unit.moved ? [] : reach.map((t) => `${t.x},${t.y}`));
+  const strikeZone = [...threat, ...(unit.moved ? [] : reach)];
+  const inZone = (x, y) => threatSet.has(`${x},${y}`) || walkSet.has(`${x},${y}`);
   if (!unit.moved) {
-    tintTiles(ctx, battle, reach, 'rgba(79, 208, 255, 0.20)');
-    outlineRegion(ctx, battle, reach, (x, y) => game.reach.has(tileKey(x, y)), COLORS.move, []);
+    tintTiles(ctx, battle, reach, 'rgba(190, 240, 255, 0.45)');
+    outlineRegion(ctx, battle, reach, (x, y) => game.reach.has(tileKey(x, y)), '#0b62b0', [], 3);
   }
+  if (threat.length) outlineRegion(ctx, battle, strikeZone, inZone, '#d4202c', [], 2);
   if (!unit.acted) {
     for (const u of battle.units) {
       if (u.hp > 0 && u.side !== unit.side && canStrike(battle, unit, unit, u).ok) drawTargetBrackets(ctx, battle, u.x, u.y, COLORS.threat, preview && preview.targetId === u.id);
@@ -113,16 +117,27 @@ export function drawRangeOverlay(ctx, game, unit, preview) {
   if (h && game.reach && game.reach.has(tileKey(h.x, h.y)) && !unit.moved) drawPathArrow(ctx, battle, pathTo(game.reach, tileKey(h.x, h.y)));
 }
 
-/** "72% · 6" tag over the hovered target: the hit chance and damage, on the board itself. */
+/**
+ * "72% · 6 dmg" tag for the hovered target, set beside it (on the side with no unit, preferring
+ * the right) with a pointer to the target, so it never sits over a unit.
+ */
 export function drawPreviewTag(ctx, battle, preview) {
   if (!preview || preview.chance === undefined || preview.damage === undefined || preview.x === undefined) return;
   const p = tileToScreen(preview.x, preview.y, tileHeight(battle, preview.x, preview.y));
   const label = `${preview.chance}% · ${preview.damage} dmg${preview.lethal ? ' · KO' : ''}`;
   ctx.font = '800 15px "Avenir Next", "Segoe UI", system-ui, sans-serif';
   const w = ctx.measureText(label).width + 16;
-  const x = p.x + TILE / 2 - w / 2;
-  const y = p.y + TILE - 2;
-  ctx.fillStyle = 'rgba(20, 8, 10, 0.92)';
+  const cols = battle.map[0].length;
+  const freeRight = preview.x + 1 < cols && !unitAt(battle, preview.x + 1, preview.y);
+  const freeLeft = preview.x > 0 && !unitAt(battle, preview.x - 1, preview.y);
+  const right = freeRight ? true : freeLeft ? false : preview.x < cols - 3;
+  const y = p.y + 4;
+  const x = right ? p.x + TILE + 8 : p.x - 8 - w;
+  ctx.fillStyle = 'rgba(20, 8, 10, 0.94)';
+  ctx.beginPath();
+  if (right) { ctx.moveTo(x, y + 6); ctx.lineTo(x - 10, y + 11); ctx.lineTo(x, y + 16); }
+  else { ctx.moveTo(x + w, y + 6); ctx.lineTo(x + w + 10, y + 11); ctx.lineTo(x + w, y + 16); }
+  ctx.fill();
   ctx.fillRect(x, y, w, 22);
   ctx.strokeStyle = COLORS.threat;
   ctx.lineWidth = 2;
@@ -141,9 +156,10 @@ export function drawFoeReach(ctx, battle, hover) {
   const walk = [...reach.values()];
   const threat = threatTiles(battle, foe, reach);
   const strike = [...threat].map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
-  tintTiles(ctx, battle, walk, 'rgba(215, 166, 255, 0.16)');
-  outlineRegion(ctx, battle, walk, (x, y) => reach.has(tileKey(x, y)), COLORS.courtTrim, []);
-  outlineRegion(ctx, battle, strike, (x, y) => threat.has(`${x},${y}`), 'rgba(255, 93, 93, 0.85)', [6, 4]);
+  const walkKeys = new Set(walk.map((t) => `${t.x},${t.y}`));
+  tintTiles(ctx, battle, walk, 'rgba(190, 120, 255, 0.28)');
+  outlineRegion(ctx, battle, walk, (x, y) => reach.has(tileKey(x, y)), '#6a1fb0', [], 3);
+  outlineRegion(ctx, battle, [...strike, ...walk], (x, y) => threat.has(`${x},${y}`) || walkKeys.has(`${x},${y}`), '#d4202c', [], 2);
 }
 
 /** The hovered tile's outline, always drawn so the cursor's tile is clear. */

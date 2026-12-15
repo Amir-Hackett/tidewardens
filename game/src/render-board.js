@@ -19,7 +19,7 @@ function jitter(x, y, i) {
 }
 
 function grassTufts(ctx, x, y, gx, gy) {
-  ctx.strokeStyle = 'rgba(190, 220, 140, 0.35)';
+  ctx.strokeStyle = 'rgba(40, 96, 30, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   for (let i = 0; i < 3; i += 1) {
@@ -39,7 +39,7 @@ const DECORATE = {
   meadow: grassTufts,
   rise: grassTufts,
   reeds(ctx, x, y, gx, gy) {
-    ctx.strokeStyle = '#a9c46a';
+    ctx.strokeStyle = '#2f6b33';
     ctx.lineWidth = 2;
     for (let i = 0; i < 7; i += 1) {
       const bx = x + 8 + jitter(gx, gy, i) * 40;
@@ -56,7 +56,7 @@ const DECORATE = {
     for (let i = 0; i < 3; i += 1) {
       const cx = x + 12 + i * 15 + jitter(gx, gy, i) * 6;
       const cy = y + 18 + (i % 2) * 16;
-      ctx.fillStyle = i % 2 ? '#1f4426' : '#28532d';
+      ctx.fillStyle = i % 2 ? '#1d5a2a' : '#246b32';
       ctx.beginPath();
       ctx.moveTo(cx, cy - 14);
       ctx.lineTo(cx + 10, cy + 10);
@@ -68,7 +68,7 @@ const DECORATE = {
     }
   },
   crag(ctx, x, y, gx, gy) {
-    ctx.fillStyle = '#b1a690';
+    ctx.fillStyle = '#9c8a6c';
     ctx.strokeStyle = '#5e5546';
     ctx.lineWidth = 1.5;
     for (let i = 0; i < 2; i += 1) {
@@ -85,7 +85,7 @@ const DECORATE = {
     }
   },
   ruins(ctx, x, y, gx, gy) {
-    ctx.fillStyle = '#a3a091';
+    ctx.fillStyle = '#8f8a7c';
     ctx.strokeStyle = '#4b4a42';
     ctx.lineWidth = 1.5;
     const blocks = [[6, 30, 18, 12], [26, 34, 14, 10], [38, 12, 10, 26], [10, 10, 12, 10]];
@@ -113,7 +113,7 @@ const DECORATE = {
     }
   },
   deep(ctx, x, y, gx, gy, t) {
-    ctx.strokeStyle = 'rgba(160, 215, 255, 0.45)';
+    ctx.strokeStyle = 'rgba(210, 236, 255, 0.7)';
     ctx.lineWidth = 2;
     for (let i = 0; i < 3; i += 1) {
       const wy = y + 12 + i * 16;
@@ -134,7 +134,7 @@ const DECORATE = {
     ctx.stroke();
   },
   mud(ctx, x, y, gx, gy) {
-    ctx.fillStyle = '#4b3824';
+    ctx.fillStyle = '#6e4d2b';
     for (let i = 0; i < 8; i += 1) {
       ctx.beginPath();
       ctx.ellipse(x + 6 + jitter(gx, gy, i) * 44, y + 6 + jitter(gx, gy, i + 20) * 44, 4, 2.5, 0, 0, Math.PI * 2);
@@ -142,8 +142,8 @@ const DECORATE = {
     }
   },
   bramble(ctx, x, y, gx, gy) {
-    ctx.strokeStyle = '#d08bff';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#4d1f45';
+    ctx.lineWidth = 2.5;
     for (let i = 0; i < 4; i += 1) {
       const cx = x + 12 + jitter(gx, gy, i) * 32;
       const cy = y + 12 + jitter(gx, gy, i + 5) * 32;
@@ -198,29 +198,36 @@ export function drawBoard(ctx, battle, time) {
       const [a, b] = TERRAIN_COLORS[t.id];
       const base = (gx + gy) % 2 ? a : b;
       if (t.height > 0) {
-        ctx.fillStyle = shade(a, 0.55);
-        ctx.fillRect(p.x, p.y + TILE, TILE, t.height * HEIGHT_STEP);
-        ctx.fillStyle = 'rgba(0,0,0,0.25)';
-        ctx.fillRect(p.x, p.y + TILE, TILE, 2);
+        const face = t.height * HEIGHT_STEP;
+        ctx.fillStyle = shade(a, 0.58);
+        ctx.fillRect(p.x, p.y + TILE, TILE, face);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        for (let i = 1; i < t.height; i += 1) ctx.fillRect(p.x, p.y + TILE + i * HEIGHT_STEP, TILE, 1);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(p.x, p.y + TILE + face - 2, TILE, 2);
       }
       ctx.fillStyle = base;
       ctx.fillRect(p.x, p.y, TILE, TILE);
       if (t.height > 0) {
-        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        ctx.fillStyle = 'rgba(255,255,255,0.30)';
         ctx.fillRect(p.x, p.y, TILE, 3);
+        ctx.fillRect(p.x, p.y, 2, TILE);
       }
       const deco = DECORATE[t.id];
       if (deco) deco(ctx, p.x, p.y, gx, gy, time);
       if (isFlooded(battle, gx, gy) && t.id !== 'shallows') {
         ctx.fillStyle = COLORS.flood;
         ctx.fillRect(p.x, p.y, TILE, TILE);
-        ctx.strokeStyle = 'rgba(200, 240, 255, 0.45)';
-        ctx.lineWidth = 1.5;
-        const wy = p.y + 40 + Math.sin(time * 2 + gx) * 2;
-        ctx.beginPath();
-        ctx.moveTo(p.x + 10, wy);
-        ctx.quadraticCurveTo(p.x + 28, wy - 6, p.x + 46, wy);
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(235, 248, 255, 0.85)';
+        ctx.lineWidth = 2;
+        for (const row of [18, 40]) {
+          const wy = p.y + row + Math.sin(time * 2 + gx + row) * 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x + 6, wy);
+          ctx.quadraticCurveTo(p.x + 17, wy - 6, p.x + 28, wy);
+          ctx.quadraticCurveTo(p.x + 39, wy + 6, p.x + 50, wy);
+          ctx.stroke();
+        }
       }
       const key = tileKey(gx, gy);
       if (battle.tar.has(key)) {
@@ -237,7 +244,7 @@ export function drawBoard(ctx, battle, time) {
         drawFlame(ctx, p.x + 16, p.y + 34, 1, time);
         drawFlame(ctx, p.x + 38, p.y + 28, 1.2, time + 1);
       }
-      ctx.strokeStyle = 'rgba(8, 14, 16, 0.35)';
+      ctx.strokeStyle = 'rgba(20, 40, 24, 0.32)';
       ctx.lineWidth = 1;
       ctx.strokeRect(p.x + 0.5, p.y + 0.5, TILE - 1, TILE - 1);
     }

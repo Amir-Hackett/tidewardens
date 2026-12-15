@@ -108,7 +108,7 @@ export function createPresenter(sound) {
         const h = tileHeight(f.battle, f.tx, f.ty);
         const k = f.age / LIFE;
         const x = BOARD.x + f.tx * TILE + TILE / 2;
-        const y = BOARD.y + f.ty * TILE - h * HEIGHT_STEP - 30 - f.lift - k * 36;
+        const y = BOARD.y + f.ty * TILE - h * HEIGHT_STEP - 46 - f.lift - k * 30;
         ctx.globalAlpha = Math.min(1, (1 - k) * 2.2);
         ctx.font = font(f.size, 800);
         ctx.textAlign = 'center';
@@ -121,10 +121,10 @@ export function createPresenter(sound) {
         if (f.sub) {
           ctx.font = font(14, 700);
           const w = ctx.measureText(f.sub).width + 14;
-          ctx.fillStyle = 'rgba(10, 14, 18, 0.88)';
-          ctx.fillRect(x - w / 2, y + 14, w, 20);
+          ctx.fillStyle = 'rgba(10, 14, 18, 0.9)';
+          ctx.fillRect(x - w / 2, y - 40, w, 20);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(f.sub, x, y + 24.5);
+          ctx.fillText(f.sub, x, y - 29.5);
         }
         ctx.globalAlpha = 1;
       }

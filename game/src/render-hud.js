@@ -53,10 +53,11 @@ export function drawTurnOrderBar(ctx, game, activeId) {
   ctx.fillRect(0, 0, 1280, 96);
   ctx.fillStyle = COLORS.panelEdge;
   ctx.fillRect(0, 95, 1280, 1);
-  text(ctx, 'TIDEWARDENS', 20, 24, 14, COLORS.gold, 800);
+  text(ctx, 'TIDEWARDENS', 20, 21, 17, COLORS.gold, 800);
+  text(ctx, 'Every 3 rounds the tide floods the low ground.', 20, 38, 12, '#9fe0ff', 700);
   const yours = battle.phase === 'wardens';
-  text(ctx, `Round ${battle.round} · ${yours ? 'YOUR TURN' : 'SILT COURT'}`, 20, 54, 24, yours ? '#ffffff' : '#ff9aa8', 800);
-  drawTideGauge(ctx, battle, 20, 66);
+  text(ctx, `Round ${battle.round} · ${yours ? 'YOUR TURN' : 'SILT COURT'}`, 20, 63, 21, yours ? '#ffffff' : '#ff9aa8', 800);
+  drawTideGauge(ctx, battle, 20, 72);
 
   const order = turnOrderFor(battle);
   const card = 54;
@@ -147,7 +148,7 @@ function drawUnitCard(ctx, unit, x, y, w) {
   const def = classOf(unit);
   ctx.fillStyle = unit.side === 'wardens' ? '#123645' : '#3a1520';
   ctx.fillRect(x + 10, y + 10, 74, 86);
-  drawUnitFigure(ctx, unit, x + 47, y + 82, 1.3);
+  drawUnitFigure(ctx, unit, x + 47, y + 86, 1.2);
   text(ctx, unit.name, x + 96, y + 30, 20, '#ffffff', 800);
   text(ctx, unit.name === def.name ? `Silt Court · ${def.role}` : `${def.name} · ${def.role}`, x + 96, y + 50, 14, unit.side === 'wardens' ? '#9fe0ff' : '#ffb3bd', 700);
   hpBar(ctx, x + 96, y + 58, w - 150, unit);
@@ -264,15 +265,14 @@ export function drawSidePanel(ctx, game, unit, preview) {
 /** Key hints and the overlay legend under the board, and the notice pill above them. */
 export function drawHints(ctx, game) {
   const y = BOARD.y + BOARD.height + 12;
-  ctx.fillStyle = 'rgba(79, 208, 255, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(190, 240, 255, 0.6)';
   ctx.fillRect(BOARD.x, y + 2, 14, 14);
-  ctx.strokeStyle = COLORS.move;
+  ctx.strokeStyle = '#4fa8ff';
   ctx.strokeRect(BOARD.x, y + 2, 14, 14);
   text(ctx, 'move', BOARD.x + 20, y + 14, 13, '#cfe3e6', 700);
-  ctx.setLineDash([4, 3]);
-  ctx.strokeStyle = COLORS.threat;
+  ctx.strokeStyle = '#ff4a55';
   ctx.strokeRect(BOARD.x + 64, y + 2, 14, 14);
-  ctx.setLineDash([]);
   text(ctx, 'attack reach', BOARD.x + 84, y + 14, 13, '#cfe3e6', 700);
   text(ctx, 'Click: select / move / attack   Q ability   U undo   W wait   Tab next unit   E end turn', BOARD.x + 190, y + 14, 13, COLORS.muted, 700);
   const n = game.notice;

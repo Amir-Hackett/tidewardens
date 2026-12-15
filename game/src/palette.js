@@ -21,22 +21,23 @@ export const COLORS = {
   ability: '#ffcf5a',
   miss: '#d9e2ff',
   heal: '#7dffb0',
-  flood: 'rgba(70, 170, 210, 0.38)',
+  flood: 'rgba(38, 128, 214, 0.62)',
 };
 
+/** Daylight marsh: every terrain its own clear hue, bright enough to read when shrunk. */
 export const TERRAIN_COLORS = {
-  meadow: ['#4f6d3c', '#5a7944'],
-  rise: ['#6f8c4c', '#7b9856'],
-  crag: ['#8b8170', '#978d7b'],
-  reeds: ['#3f6a44', '#477549'],
-  thicket: ['#2f5533', '#365d38'],
-  ruins: ['#6b6a62', '#75746b'],
-  wall: ['#3b4248', '#454d54'],
-  deep: ['#1b4766', '#1f4f70'],
-  shallows: ['#3d7f8f', '#43899a'],
-  mud: ['#6a5236', '#735a3c'],
-  bramble: ['#5c4252', '#654859'],
-  beacon: ['#8a7a4a', '#948452'],
+  meadow: ['#8fcf63', '#97d66b'],
+  rise: ['#c3e07a', '#cbe684'],
+  crag: ['#d6c19a', '#dcc8a3'],
+  reeds: ['#5fae6e', '#66b575'],
+  thicket: ['#3e8f4c', '#449652'],
+  ruins: ['#c4c0b4', '#cbc7bb'],
+  wall: ['#6b7480', '#737c88'],
+  deep: ['#2c6fc4', '#3177cc'],
+  shallows: ['#62c3df', '#6ac9e4'],
+  mud: ['#a57a4a', '#ad8150'],
+  bramble: ['#b07aa6', '#b682ac'],
+  beacon: ['#f0cd66', '#f4d470'],
 };
 
 export const FONT = '"Avenir Next", "Segoe UI", system-ui, sans-serif';

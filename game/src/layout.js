@@ -5,7 +5,7 @@ import { GRID_COLS, GRID_ROWS } from './grid.js';
 
 export const SCREEN = { width: 1280, height: 720 };
 export const TILE = 56;
-export const HEIGHT_STEP = 9;
+export const HEIGHT_STEP = 11;
 export const BOARD = { x: 22, y: 122, width: GRID_COLS * TILE, height: GRID_ROWS * TILE };
 export const TOP_BAR = { x: 0, y: 0, width: 1280, height: 96 };
 export const SIDE_PANEL = { x: 884, y: 104, width: 384, height: 604 };

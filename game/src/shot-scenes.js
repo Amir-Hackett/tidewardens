@@ -10,6 +10,7 @@ import { planWardenTurn, wardenActingOrder, chooseAbilityTarget } from './autopl
 import { readyWardens } from './turn-order.js';
 import { targetsInRange } from './attack-range.js';
 import { previewAttack } from './damage-preview.js';
+import { canUseAbility } from './abilities.js';
 
 function settle(controller) {
   controller.update(0);
@@ -68,11 +69,55 @@ function aimAbility(controller) {
   }
 }
 
+/** Flare a foe the Arbalest can also reach, then aim a Pinning Bolt at it (the combo). */
+function comboAim(controller) {
+  const battle = controller.game.battle;
+  const ready = readyWardens(battle);
+  const lamp = ready.find((u) => u.ability === 'flare' && u.cooldown === 0);
+  const bow = ready.find((u) => u.ability === 'pinning-bolt' && u.cooldown === 0);
+  if (!lamp || !bow) return aimAbility(controller);
+  const foes = battle.units.filter((f) => f.hp > 0 && f.side === 'court');
+  const both = foes.find((f) => canUseAbility(battle, lamp, f).ok && canUseAbility(battle, bow, f).ok);
+  if (!both) return aimAbility(controller);
+  for (const c of [`select:${lamp.id}`, `ability:${both.x},${both.y}`, `select:${bow.id}`, 'ability', `hover:${both.x},${both.y}`]) {
+    controller.command(c);
+    settle(controller);
+  }
+}
+
+/** Autopilot wardens one at a time until a shot misses (so its reason is on screen). */
+function actUntilMiss(controller, limit) {
+  const battle = controller.game.battle;
+  for (let i = 0; i < limit; i += 1) {
+    const misses = battle.stats.misses;
+    const next = wardenActingOrder(battle)[0];
+    if (!next) {
+      autoRound(controller);
+      continue;
+    }
+    for (const step of planWardenTurn(battle, next)) controller.command(step);
+    settle(controller);
+    if (battle.stats.misses > misses || battle.outcome) return;
+  }
+}
+
+/** Autopilot until the current mission is won and its reward screen is up. */
+function untilReward(controller) {
+  let guard = 0;
+  while (controller.game.campaign.status !== 'reward' && controller.game.campaign.status !== 'complete' && guard++ < 80) {
+    if (controller.game.campaign.status === 'defeat') controller.command('retry');
+    else autoRound(controller);
+  }
+}
+
 /** Run a whole script; every step is a controller command or one of the autopilot steps above. */
 export function runScript(controller, script) {
   for (const raw of script.split(';').map((s) => s.trim()).filter(Boolean)) {
     const [name, arg] = raw.split(':');
     if (name === 'play-to') playTo(controller, Number(arg));
+    else if (name === 'combo-aim') comboAim(controller);
+    else if (name === 'until-miss') actUntilMiss(controller, Number(arg ?? 12));
+    else if (name === 'until-reward') untilReward(controller);
     else if (name === 'rounds') for (let i = 0; i < Number(arg); i += 1) autoRound(controller);
     else if (name === 'act') actSome(controller, Number(arg));
     else if (name === 'aim') aim(controller);

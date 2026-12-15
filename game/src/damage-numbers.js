@@ -100,6 +100,7 @@ export function createPresenter(sound) {
     },
     /** Hold every effect at `age` seconds old (the screenshot scenes freeze a moment). */
     freezeAt(age) {
+      floaters = floaters.filter((f) => f.age < 0.9);
       for (const f of floaters) f.age = Math.min(f.age, age);
     },
     draw(ctx) {

@@ -77,21 +77,21 @@ export function drawTurnOrderBar(ctx, game, activeId) {
     lastSide = unit.side;
     const active = unit.id === activeId;
     ctx.fillStyle = unit.side === 'wardens' ? '#123645' : '#3a1520';
-    ctx.fillRect(x, 24, card, 64);
-    drawUnitFigure(ctx, unit, x + card / 2, 70, 0.72);
+    ctx.fillRect(x, 22, card, 56);
+    drawUnitFigure(ctx, unit, x + card / 2, 64, 0.72);
     ctx.fillStyle = unit.side === 'wardens' ? COLORS.hpGood : COLORS.hpFoe;
-    ctx.fillRect(x + 3, 83, ((card - 6) * unit.hp) / unit.maxHp, 3);
+    ctx.fillRect(x + 3, 73, ((card - 6) * unit.hp) / unit.maxHp, 3);
     if (done) {
       ctx.fillStyle = 'rgba(8, 12, 14, 0.62)';
-      ctx.fillRect(x, 24, card, 64);
+      ctx.fillRect(x, 22, card, 56);
     }
     ctx.strokeStyle = active ? COLORS.gold : unit.side === 'wardens' ? COLORS.warden : COLORS.court;
     ctx.lineWidth = active ? 4 : 1.5;
-    ctx.strokeRect(x + 1, 25, card - 2, 62);
+    ctx.strokeRect(x + 1, 23, card - 2, 54);
     if (active) {
       ctx.fillStyle = COLORS.gold;
-      ctx.fillRect(x, 6, card, 15);
-      text(ctx, 'ACTIVE', x + card / 2, 18, 11, '#1b1405', 800, 'center');
+      ctx.fillRect(x, 79, card, 15);
+      text(ctx, '▲ ACTIVE', x + card / 2, 91, 11, '#1b1405', 800, 'center');
     }
     x += card + gap;
   }

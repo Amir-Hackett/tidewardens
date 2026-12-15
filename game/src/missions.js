@@ -106,7 +106,7 @@ export const MISSIONS = [
     ],
     deploy: [{ x: 6, y: 9 }, { x: 8, y: 9 }, { x: 5, y: 8 }, { x: 9, y: 8 }, { x: 7, y: 8 }, { x: 4, y: 9 }],
     enemies: [
-      { classId: 'abbot', x: 7, y: 0 }, { classId: 'shellback', x: 5, y: 2 }, { classId: 'shellback', x: 9, y: 2 },
+      { classId: 'abbot', x: 7, y: 1 }, { classId: 'shellback', x: 5, y: 2 }, { classId: 'shellback', x: 9, y: 2 },
       { classId: 'bogshot', x: 1, y: 1 }, { classId: 'bogshot', x: 13, y: 1 }, { classId: 'hexwife', x: 7, y: 3 },
       { classId: 'mireling', x: 4, y: 5 }, { classId: 'mireling', x: 10, y: 5 },
     ],

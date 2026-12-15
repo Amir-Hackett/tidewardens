@@ -38,6 +38,7 @@ export function resolveAttack(battle, attacker, target, options = {}) {
     events.push({ type: 'log', text: `${attacker.name} → ${target.name}: ${text}`, tone: 'miss' });
     return { events, landed, preview };
   }
+  if (attacker.side === 'wardens' && preview.parts.some((p) => p.label === 'marked')) battle.stats.combos += 1;
   dealDamage(battle, target, preview.damage, options.abilityName ?? 'hit', null, events, attacker.side);
   const extra = options.combo ? ` (${options.combo})` : '';
   events.push({ type: 'log', text: `${attacker.name} hits ${target.name} for ${preview.damage}${extra}.`, tone: attacker.side });

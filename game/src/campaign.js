@@ -35,8 +35,10 @@ export function rewardChoices(campaign) {
     const def = WARDEN_CLASSES[recruit];
     choices.push({ kind: 'recruit', classId: recruit, name: `Recruit: ${def.name}`, about: def.blurb });
   }
-  const upgrade = UPGRADES[Math.min(campaign.missionIndex, UPGRADES.length - 1)];
-  choices.push({ kind: 'upgrade', id: upgrade.id, name: upgrade.name, about: upgrade.about, apply: upgrade.apply });
+  for (const upgrade of UPGRADES.filter((u) => !campaign.taken.includes(u.name))) {
+    if (choices.length === 2) break;
+    choices.push({ kind: 'upgrade', id: upgrade.id, name: upgrade.name, about: upgrade.about, apply: upgrade.apply });
+  }
   return choices;
 }
 

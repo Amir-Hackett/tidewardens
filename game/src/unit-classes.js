@@ -8,32 +8,32 @@ export const SIDE_COURT = 'court';
 export const WARDEN_CLASSES = {
   bulwark: {
     name: 'Bulwark', role: 'Shield-bearer', shape: 'tower-shield',
-    hp: 16, move: 3, minRange: 1, maxRange: 1, attack: 5, armor: 2, ability: 'shove',
+    hp: 20, move: 3, minRange: 1, maxRange: 1, attack: 5, armor: 2, ability: 'shove',
     blurb: 'Holds the line. Shoves foes into walls, water and brambles.',
   },
   lamplighter: {
     name: 'Lamplighter', role: 'Spotter', shape: 'lantern-pole',
-    hp: 10, move: 4, minRange: 1, maxRange: 3, attack: 3, armor: 0, ability: 'flare',
+    hp: 13, move: 4, minRange: 1, maxRange: 3, attack: 4, armor: 0, ability: 'flare',
     blurb: 'Flares mark a foe: every warden hits it harder and surer.',
   },
   arbalest: {
     name: 'Arbalest', role: 'Marksman', shape: 'crossbow',
-    hp: 9, move: 3, minRange: 2, maxRange: 5, attack: 6, armor: 0, ability: 'pinning-bolt',
+    hp: 12, move: 3, minRange: 2, maxRange: 5, attack: 6, armor: 0, ability: 'pinning-bolt',
     blurb: 'Long range. Pinning Bolt ignores cover and punishes marked foes.',
   },
   kindler: {
     name: 'Kindler', role: 'Firecaller', shape: 'flame-hood',
-    hp: 9, move: 3, minRange: 2, maxRange: 4, attack: 4, armor: 0, ability: 'ignite',
+    hp: 12, move: 3, minRange: 2, maxRange: 4, attack: 5, armor: 0, ability: 'ignite',
     blurb: 'Ignite sets a foe burning and turns any tar into a fire field.',
   },
   tarwright: {
     name: 'Tarwright', role: 'Trapper', shape: 'tar-cauldron',
-    hp: 12, move: 3, minRange: 1, maxRange: 2, attack: 3, armor: 1, ability: 'tar-pot',
+    hp: 15, move: 3, minRange: 1, maxRange: 2, attack: 4, armor: 1, ability: 'tar-pot',
     blurb: 'Tar Pot slows a cross of tiles, ready for the Kindler to light.',
   },
   mender: {
     name: 'Mender', role: 'Healer', shape: 'ring-staff',
-    hp: 10, move: 4, minRange: 1, maxRange: 2, attack: 2, armor: 0, ability: 'tidecall',
+    hp: 13, move: 4, minRange: 1, maxRange: 2, attack: 3, armor: 0, ability: 'tidecall',
     blurb: 'Tidecall heals an ally and washes off burning, poison and tar.',
   },
 };
@@ -41,15 +41,15 @@ export const WARDEN_CLASSES = {
 export const COURT_CLASSES = {
   mireling: {
     name: 'Mireling', role: 'Swarmer', shape: 'mud-claw', ai: 'rush',
-    hp: 8, move: 4, minRange: 1, maxRange: 1, attack: 4, armor: 0,
+    hp: 8, move: 4, minRange: 1, maxRange: 1, attack: 3, armor: 0,
   },
   bogshot: {
     name: 'Bogshot', role: 'Reed archer', shape: 'reed-bow', ai: 'skirmish',
-    hp: 7, move: 3, minRange: 2, maxRange: 4, attack: 4, armor: 0,
+    hp: 7, move: 3, minRange: 2, maxRange: 4, attack: 3, armor: 0,
   },
   shellback: {
     name: 'Shellback', role: 'Brute', shape: 'shell-hulk', ai: 'advance',
-    hp: 15, move: 2, minRange: 1, maxRange: 1, attack: 6, armor: 2,
+    hp: 14, move: 2, minRange: 1, maxRange: 1, attack: 5, armor: 1,
   },
   hexwife: {
     name: 'Murk Hexer', role: 'Poisoner', shape: 'hex-totem', ai: 'hex',
@@ -57,11 +57,11 @@ export const COURT_CLASSES = {
   },
   warlord: {
     name: 'Quarry-Lord Vashk', role: 'Elite', shape: 'crowned-hulk', ai: 'advance',
-    hp: 24, move: 3, minRange: 1, maxRange: 1, attack: 7, armor: 2, elite: true,
+    hp: 22, move: 3, minRange: 1, maxRange: 1, attack: 6, armor: 1, elite: true,
   },
   abbot: {
     name: 'The Drowned Abbot', role: 'Boss', shape: 'bell-abbot', ai: 'boss',
-    hp: 34, move: 2, minRange: 1, maxRange: 3, attack: 7, armor: 2, boss: true,
+    hp: 32, move: 2, minRange: 1, maxRange: 3, attack: 6, armor: 1, boss: true,
   },
 };
 
